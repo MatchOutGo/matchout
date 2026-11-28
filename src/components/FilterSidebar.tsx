@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter, usePathname } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import CityAutocomplete from '@/components/CityAutocomplete'
+import CitySelect from '@/components/CitySelect'
 
 type SearchParams = {
   activity?: string; countries?: string; cities?: string; dateStart?: string; dateEnd?: string; transport?: string; priceType?: string; sort?: string; origin?: string; author?: string;
@@ -35,7 +36,7 @@ export default function FilterSidebar({
   
   const selectedPriceTypes = params.priceType ? params.priceType.split(',') : []
 
-  const polandValue = countries.find(c => c.label_pl === 'Polska')?.value || 'PL'
+  const polandValue = countries.find(c => c.label_pl === 'Polska')?.value || 'polska'
 
   const updateFilter = (key: string, value: string) => {
     const newParams = new URLSearchParams(window.location.search)
@@ -134,7 +135,8 @@ export default function FilterSidebar({
 
           <div className={cardClass}>
             <h3 className={titleClass}>{t('destination')}</h3>
-            <div className="grid grid-cols-2 gap-2">
+            {/* ИЗМЕНИЛИ СЕТКУ НА ВЕРТИКАЛЬНЫЙ СПИСОК */}
+            <div className="flex flex-col gap-3">
               <div>
                 <label className={labelClass}>{t('country')}</label>
                 <select value={selectedDestCountry} onChange={(e) => handleDestCountryChange(e.target.value)} className={inputClass}>
@@ -144,16 +146,15 @@ export default function FilterSidebar({
               </div>
               <div>
                 <label className={labelClass}>
-                  <MountainSnow className="w-3 h-3 text-[#0066cc]" /> {t('city')}
+                  <MountainSnow className="w-3 h-3 text-[#0066cc]" /> {t('resort')}
                 </label>
-                <select value={selectedDestCity} onChange={(e) => updateFilter('cities', e.target.value)} disabled={!selectedDestCountry} className={`${inputClass} ${!selectedDestCountry ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}>
-                  <option value="">{t('all')}</option>
-                  {availableDestCities.map(c => (
-                    <option key={c.value} value={c.value}>
-                      {c.label_pl} 🚡
-                    </option>
-                  ))}
-                </select>
+                <CitySelect 
+                  value={selectedDestCity}
+                  onChange={(val) => updateFilter('cities', val)}
+                  options={availableDestCities}
+                  placeholder={t('all')}
+                  disabled={!selectedDestCountry}
+                />
               </div>
             </div>
           </div>
@@ -200,8 +201,6 @@ export default function FilterSidebar({
 
             <h3 className={`${titleClass} pt-3 mt-1 border-t border-gray-100`}>{t('costPrefs')}</h3>
             <div className="space-y-2">
-              
-              {/* ОПЦИЯ BEZ ZNACZENIA ДЛЯ ЦЕНЫ */}
               <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer pb-1">
                 <input 
                   type="radio" 
@@ -213,11 +212,10 @@ export default function FilterSidebar({
                 <span className="leading-tight">{t('any')}</span>
               </label>
 
-              {/* СПЕЦИФИЧЕСКИЕ ТИПЫ ЦЕН (ЧЕКБОКСЫ) */}
               {[
                 { val: 'shared', label: t('sharedCosts') },
-                { val: 'fixed_no_meals', label: t('fixedCostsNoMeals') || 'Koszty ustalone bez wyżywienia' },
-                { val: 'fixed_with_meals', label: t('fixedCostsWithMeals') || 'Koszty ustalone z wyżywieniem' }
+                { val: 'fixed_no_meals', label: t('fixedCostsNoMeals') },
+                { val: 'fixed_with_meals', label: t('fixedCostsWithMeals') }
               ].map(opt => {
                 const isChecked = selectedPriceTypes.includes(opt.val)
                 

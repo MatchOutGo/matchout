@@ -11,12 +11,39 @@ type ParsedCost = {
   isShared: boolean
 }
 
-// РЕГУЛЯРКИ ДЛЯ ОЧИСТКИ
+// РЕГУЛЯРКИ ДЛЯ ОЧИСТКИ (Убрали проверку на телефон)
 const URL_REGEX = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/gi;
 const DOMAIN_REGEX = /\b[a-zA-Z0-9-]+\.[a-zA-Z]{2,4}\b/gi;
 const LONG_DIGITS_REGEX = /\b\d{8,}\b/g;
-const PHONE_FORMAT_REGEX = /(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{2,4}\)?[\s-]?)?\d{3,4}[\s-]?\d{3,4}[\s-]?\d{3,4}/g;
 
+// --- ЗАГРУЗКА ФОТО ---
+export async function uploadListingImage(formData: FormData) {
+  const supabase = await createClient()
+  const file = formData.get('file') as File
+  
+  if (!file) return { error: 'Brak pliku' }
+
+  const fileExt = file.name.split('.').pop()
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+  const filePath = `covers/${fileName}`
+
+  const { error: uploadError } = await supabase.storage
+    .from('listings')
+    .upload(filePath, file)
+
+  if (uploadError) {
+    console.error("Błąd przesyłania:", uploadError)
+    return { error: 'Wystąpił błąd podczas przesyłania zdjęcia.' }
+  }
+
+  const { data: { publicUrl } } = supabase.storage
+    .from('listings')
+    .getPublicUrl(filePath)
+
+  return { success: true, url: publicUrl }
+}
+
+// --- СОЗДАНИЕ ОБЪЯВЛЕНИЯ ---
 export async function createListing(formData: FormData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -30,12 +57,10 @@ export async function createListing(formData: FormData) {
 
   const title = formData.get('title') as string
   
-  // ОЧИЩАЕМ ОПИСАНИЕ
   let rawDescription = formData.get('description') as string || '';
   rawDescription = rawDescription.replace(URL_REGEX, '[ukryty link]');
   rawDescription = rawDescription.replace(DOMAIN_REGEX, '[ukryty link]');
   rawDescription = rawDescription.replace(LONG_DIGITS_REGEX, '[ukryty numer]');
-  rawDescription = rawDescription.replace(PHONE_FORMAT_REGEX, '[ukryty numer]');
   const description = rawDescription;
 
   const trip_type = formData.get('trip_type') as string
@@ -57,7 +82,7 @@ export async function createListing(formData: FormData) {
   const ski_days = Number(formData.get('ski_days')) || 1
   const origin_city = formData.get('origin_city') as string || null
   
-  const max_participants = Number(formData.get('max_participants')) || 2
+  const max_participants = Number(formData.get('max_participants')) || 4
   const gender_pref = formData.get('gender_pref') as string
   const children_allowed = formData.get('children_allowed') as string
   const language_pref = formData.get('language_pref') as string
@@ -135,6 +160,7 @@ export async function createListing(formData: FormData) {
   redirect('/')
 }
 
+// --- РЕДАКТИРОВАНИЕ ---
 export async function updateListing(formData: FormData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -152,12 +178,10 @@ export async function updateListing(formData: FormData) {
 
   const title = formData.get('title') as string
   
-  // ОЧИЩАЕМ ОПИСАНИЕ
   let rawDescription = formData.get('description') as string || '';
   rawDescription = rawDescription.replace(URL_REGEX, '[ukryty link]');
   rawDescription = rawDescription.replace(DOMAIN_REGEX, '[ukryty link]');
   rawDescription = rawDescription.replace(LONG_DIGITS_REGEX, '[ukryty numer]');
-  rawDescription = rawDescription.replace(PHONE_FORMAT_REGEX, '[ukryty numer]');
   const description = rawDescription;
 
   const trip_type = formData.get('trip_type') as string
@@ -179,7 +203,7 @@ export async function updateListing(formData: FormData) {
   const ski_days = Number(formData.get('ski_days')) || 1
   const origin_city = formData.get('origin_city') as string || null
   
-  const max_participants = Number(formData.get('max_participants')) || 2
+  const max_participants = Number(formData.get('max_participants')) || 4
   const gender_pref = formData.get('gender_pref') as string
   const children_allowed = formData.get('children_allowed') as string
   const language_pref = formData.get('language_pref') as string

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from '@/i18n/routing'
-import { Search, RotateCcw, MountainSnow, MapPin } from 'lucide-react'
+import { Search, RotateCcw, MountainSnow, MapPin, Car } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import CityAutocomplete from '@/components/CityAutocomplete'
 
@@ -28,6 +28,7 @@ export default function SearchFilters({
     destCountry: '', 
     destCity: '', 
     originCity: '',
+    pickupCity: '',
     dateStart: '', 
     dateEnd: '', 
     transport: 'bez_znaczenia', 
@@ -65,13 +66,16 @@ export default function SearchFilters({
     
     if (form.destCountry) params.append('countries', form.destCountry)
     if (form.destCity) params.append('cities', form.destCity)
+    
     if (form.originCity) params.append('origin', form.originCity)
+    else if (form.pickupCity) params.append('origin', form.pickupCity)
+
     router.push(`/listings?${params.toString()}`)
   }
 
   const handleReset = () => {
     setForm({ 
-      activity: 'narty', destCountry: '', destCity: '', originCity: '', 
+      activity: 'narty', destCountry: '', destCity: '', originCity: '', pickupCity: '', 
       dateStart: '', dateEnd: '', transport: 'bez_znaczenia', priceTypes: [] 
     })
     router.push('/listings') 
@@ -83,9 +87,9 @@ export default function SearchFilters({
   const titleClass = "text-xl font-semibold tracking-tight border-b border-gray-100 pb-4"
 
   const transportOptions = [
+    { value: 'bez_znaczenia', label: t('any') },
     { value: 'osobowy', label: t('car') },
     { value: 'bus', label: t('bus') },
-    { value: 'bez_znaczenia', label: t('any') },
   ]
 
   return (
@@ -138,20 +142,47 @@ export default function SearchFilters({
       </div>
 
       <div className={cardClass}>
-        <h2 className={titleClass}>{t('destination')}</h2>
+        <h2 className={titleClass}>Dokąd (Chciałbym pojechać)</h2>
+        
+        <div className="flex items-center gap-3 bg-[#f5f5f7] p-4 rounded-xl mb-4">
+          <input 
+            type="checkbox" 
+            id="destAny"
+            checked={!form.destCountry && !form.destCity}
+            onChange={(e) => {
+              if (e.target.checked) {
+                setForm({...form, destCountry: '', destCity: ''});
+              }
+            }}
+            className="w-5 h-5 rounded text-[#0066cc] focus:ring-[#0066cc]"
+          />
+          {/* ИСПРАВЛЕНО ЗДЕСЬ */}
+          <label htmlFor="destAny" className="font-medium text-gray-900 cursor-pointer">{t('any')}</label>
+        </div>
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>{t('country')}</label>
-            <select value={form.destCountry} onChange={(e) => setForm({...form, destCountry: e.target.value, destCity: ''})} className={inputClass}>
+            <select 
+              value={form.destCountry} 
+              onChange={(e) => setForm({...form, destCountry: e.target.value, destCity: ''})} 
+              disabled={!form.destCountry && !form.destCity}
+              className={`${inputClass} ${!form.destCountry && !form.destCity ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
               <option value="">{t('all')}</option>
               {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
             </select>
           </div>
           <div>
             <label className={labelClass}>
-              <MountainSnow className="w-3.5 h-3.5 text-[#0066cc]" /> {t('city')}
+              <MountainSnow className="w-3.5 h-3.5 text-[#0066cc]" /> {t('city')} (Ośrodek)
             </label>
-            <select value={form.destCity} onChange={(e) => setForm({...form, destCity: e.target.value})} disabled={!form.destCountry} className={`${inputClass} ${!form.destCountry ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}>
+            <select 
+              value={form.destCity} 
+              onChange={(e) => setForm({...form, destCity: e.target.value})} 
+              disabled={!form.destCountry || (!form.destCountry && !form.destCity)} 
+              className={`${inputClass} ${!form.destCountry || (!form.destCountry && !form.destCity) ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
+            >
               <option value="">{t('all')}</option>
               {availableDestCities.map(c => (
                 <option key={c.value} value={c.value}>
@@ -164,70 +195,107 @@ export default function SearchFilters({
       </div>
 
       <div className={cardClass}>
-        <h2 className={titleClass}>{t('origin')}</h2>
+        <h2 className={titleClass}>Skąd (Chciałbym wyjechać)</h2>
+        
         <div>
           <label className={labelClass}>
-            <MapPin className="w-3.5 h-3.5 text-[#0066cc]" /> {t('cityPoland')}
+            <MapPin className="w-3.5 h-3.5 text-[#0066cc]" /> {t('cityPoland')} (Główne miasto)
           </label>
           <CityAutocomplete 
             value={form.originCity}
-            onChange={(val) => setForm({...form, originCity: val})}
+            onChange={(val) => {
+              setForm({...form, originCity: val, pickupCity: ''})
+            }}
             options={availableOriginCities}
             placeholder={t('typeCity')}
           />
         </div>
-      </div>
 
-      {/* ПАНЕЛЬ 1: ТРАНСПОРТ */}
-      <div className={cardClass}>
-        <h2 className={titleClass}>{t('transportPrefs')}</h2>
-        <div className="flex flex-wrap gap-4">
-          {transportOptions.map((opt) => (
-            <label key={opt.value} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input 
-                type="radio" 
-                name="transport" 
-                value={opt.value} 
-                checked={form.transport === opt.value} 
-                onChange={(e) => setForm({...form, transport: e.target.value})} 
-                className="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc]" 
+        <div className="pt-4 border-t border-gray-100">
+          <label className="flex items-center gap-3 cursor-pointer mb-3">
+            <input 
+              type="checkbox" 
+              checked={!!form.pickupCity}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setForm({...form, originCity: '', pickupCity: ' '})
+                } else {
+                  setForm({...form, pickupCity: ''})
+                }
+              }}
+              className="w-5 h-5 rounded text-[#0066cc] focus:ring-[#0066cc]"
+            />
+            <span className="font-medium text-gray-900 flex items-center gap-2">
+              <Car className="w-4 h-4 text-[#0066cc]" /> Mogę podjechać po drodze (Miejsca zbiórki)
+            </span>
+          </label>
+
+          {form.pickupCity !== '' && (
+            <div className="animate-in fade-in slide-in-from-top-2">
+              <label className={labelClass}>Wpisz miejscowość, przez którą przejeżdżasz</label>
+              <CityAutocomplete 
+                value={form.pickupCity.trim()}
+                onChange={(val) => setForm({...form, pickupCity: val})}
+                options={availableOriginCities}
+                placeholder="np. Katowice, Kraków..."
               />
-              {opt.label}
-            </label>
-          ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* ПАНЕЛЬ 2: ЦЕНЫ */}
       <div className={cardClass}>
-        <h2 className={titleClass}>{t('costPrefs')}</h2>
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pb-1">
-            <input 
-              type="radio" 
-              name="priceType"
-              checked={form.priceTypes.length === 0} 
-              onChange={() => setForm({...form, priceTypes: []})} 
-              className="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc]" 
-            />
-            <span>{t('any')}</span>
-          </label>
+        <h2 className={titleClass}>{t('transportPrefs')}</h2>
+        <div className="space-y-4">
+          <div>
+            <div className="flex flex-wrap gap-4">
+              {transportOptions.map((opt) => (
+                <label key={opt.value} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                  <input 
+                    type="radio" 
+                    name="transport" 
+                    value={opt.value} 
+                    checked={form.transport === opt.value} 
+                    onChange={(e) => setForm({...form, transport: e.target.value})} 
+                    className="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc]" 
+                  />
+                  {opt.label}
+                </label>
+              ))}
+            </div>
+          </div>
 
-          {[
-            { val: 'shared', label: t('sharedCosts') },
-            { val: 'fixed_no_meals', label: t('fixedCostsNoMeals') || 'Koszty ustalone bez wyżywienia' },
-            { val: 'fixed_with_meals', label: t('fixedCostsWithMeals') || 'Koszty ustalone z wyżywieniem' }
-          ].map(opt => (
-            <label key={opt.val} className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
-              <input 
-                type="checkbox" 
-                checked={form.priceTypes.includes(opt.val)} 
-                onChange={() => togglePriceType(opt.val)} 
-                className="mt-0.5 w-4 h-4 rounded text-[#0066cc] focus:ring-[#0066cc]" 
-              />
-              <span className="leading-tight">{opt.label}</span>
-            </label>
-          ))}
+          <div className="pt-4 border-t border-gray-100">
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('costPrefs')}</h3>
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pb-1">
+                <input 
+                  type="radio" 
+                  name="priceType"
+                  checked={form.priceTypes.length === 0} 
+                  onChange={() => setForm({...form, priceTypes: []})} 
+                  className="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc]" 
+                />
+                <span>{t('any')}</span>
+              </label>
+
+              {[
+                { val: 'shared', label: t('sharedCosts') },
+                { val: 'fixed_no_meals', label: t('fixedCostsNoMeals') || 'Koszty ustalone bez wyżywienia' },
+                { val: 'fixed_with_meals', label: t('fixedCostsWithMeals') || 'Koszty ustalone z wyżywieniem' }
+              ].map(opt => (
+                <label key={opt.val} className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={form.priceTypes.includes(opt.val)} 
+                    onChange={() => togglePriceType(opt.val)} 
+                    className="mt-0.5 w-4 h-4 rounded text-[#0066cc] focus:ring-[#0066cc]" 
+                  />
+                  <span className="leading-tight">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

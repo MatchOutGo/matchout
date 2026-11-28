@@ -100,8 +100,7 @@ async function ListingsList({ searchParams, locale, activities }: { searchParams
         const dateStartFormatted = listing.date_start ? new Date(listing.date_start).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
         const dateEndFormatted = listing.date_end ? new Date(listing.date_end).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
 
-        const isLastMinute = listing.is_special || (listing.date_start && (new Date(listing.date_start).getTime() - new Date().getTime()) / (1000 * 3600 * 24) <= 7);
-
+const isLastMinute = listing.is_special || (listing.date_start && (new Date(listing.date_start).getTime() - new Date().getTime()) / (1000 * 3600 * 24) <= 4);
         return (
           <Link 
             href={`/listings/${listing.id}`} locale={locale} key={listing.id} 

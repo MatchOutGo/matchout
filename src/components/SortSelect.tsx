@@ -15,7 +15,6 @@ export default function SortSelect() {
 
   const currentSort = searchParams.get('sort') || 'default'
 
-  // Закрываем при клике вне компонента
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
