@@ -17,7 +17,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'Metadata' });
 
   return {
-    // ВОТ ЭТА СТРОЧКА РЕШАЕТ ПРОБЛЕМУ С КАРТИНКАМИ И ССЫЛКАМИ В МЕССЕНДЖЕРАХ
     metadataBase: new URL('https://www.snowandgo.pl'), 
     title: t('title'),
     description: t('description'),
@@ -99,7 +98,8 @@ function HeaderSkeleton() {
   return <header className="h-16 bg-white/70 border-b border-gray-200/50"></header>;
 }
 
-export default async function LocaleLayout({
+// ВЫНОСИМ ВСЮ ЛОГИКУ С PARAMS В ОТДЕЛЬНЫЙ КОМПОНЕНТ
+async function LocaleLayoutContent({
   children,
   params
 }: {
@@ -134,5 +134,22 @@ export default async function LocaleLayout({
         </div>
       </footer>
     </NextIntlClientProvider>
+  );
+}
+
+// ОБОРАЧИВАЕМ В SUSPENSE НА САМОМ ВЕРХНЕМ УРОВНЕ
+export default function LocaleLayout({
+  children,
+  params
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-gray-500">Ładowanie...</div>}>
+      <LocaleLayoutContent params={params}>
+        {children}
+      </LocaleLayoutContent>
+    </Suspense>
   );
 }
