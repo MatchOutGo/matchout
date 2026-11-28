@@ -17,6 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'Metadata' });
 
   return {
+    // ВОТ ЭТА СТРОЧКА РЕШАЕТ ПРОБЛЕМУ С КАРТИНКАМИ И ССЫЛКАМИ В МЕССЕНДЖЕРАХ
+    metadataBase: new URL('https://www.snowandgo.pl'), 
     title: t('title'),
     description: t('description'),
     openGraph: {
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       siteName: 'Snow&Go',
       images: [
         {
-          url: '/og-image.jpg',
+          url: '/og-image.jpg', 
           width: 1200,
           height: 630,
           alt: 'Snow&Go Logo',

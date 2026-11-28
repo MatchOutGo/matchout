@@ -85,22 +85,25 @@ async function LandingContent() {
         {landingText}
       </h1>
 
+      {/* КНОПКИ С ОБМЕНЯННЫМИ ЦВЕТАМИ */}
       <div className="flex flex-col sm:flex-row gap-4 w-full max-w-2xl justify-center mb-6 anim-fade-in" style={{ animationDelay: '0.4s' }}>
         
-        <Link href="/search" className="flex-1 flex flex-col items-center justify-center gap-2 bg-[#eef4fc] border-2 border-[#0066cc] hover:bg-[#e2eefb] p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group">
-          <div className="w-12 h-12 rounded-full bg-[#0066cc] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
+        {/* SZUKAM (Теперь синяя) */}
+        <Link href="/search" className="flex-1 flex flex-col items-center justify-center gap-2 bg-[#0066cc] border-2 border-[#0066cc] hover:bg-[#004c99] p-5 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 group">
+          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
             <Search className="w-6 h-6" />
           </div>
-          <span className="text-xl font-bold text-[#0066cc]">{t('btnSearch')}</span>
-          <span className="text-sm text-[#0066cc]/80 font-medium">{t('btnSearchSub')}</span>
+          <span className="text-xl font-bold text-white">{t('btnSearch')}</span>
+          <span className="text-sm text-blue-100 font-medium">{t('btnSearchSub')}</span>
         </Link>
 
-        <Link href="/listings/create" className="flex-1 flex flex-col items-center justify-center gap-2 bg-[#0066cc] border-2 border-[#0066cc] hover:bg-[#004c99] p-5 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 group">
-          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+        {/* OFERUJĘ (Теперь светло-голубая) */}
+        <Link href="/listings/create" className="flex-1 flex flex-col items-center justify-center gap-2 bg-[#eef4fc] border-2 border-[#0066cc] hover:bg-[#e2eefb] p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group">
+          <div className="w-12 h-12 rounded-full bg-[#0066cc] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
             <PlusCircle className="w-6 h-6" />
           </div>
-          <span className="text-xl font-bold text-white">{t('btnOffer')}</span>
-          <span className="text-sm text-blue-100 font-medium">{t('btnOfferSub')}</span>
+          <span className="text-xl font-bold text-[#0066cc]">{t('btnOffer')}</span>
+          <span className="text-sm text-[#0066cc]/80 font-medium">{t('btnOfferSub')}</span>
         </Link>
       </div>
 
