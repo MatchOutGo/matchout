@@ -1,80 +1,75 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Suspense } from 'react';
 import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
-import { Users, Map, AlertCircle, ShieldBan } from 'lucide-react';
+import { Users, FileText, AlertTriangle, ShieldBan } from 'lucide-react';
 
-// 1. Выносим всю логику и запросы в отдельный компонент
-async function DashboardContent() {
+async function DashboardStats() {
   await connection();
   const supabase = await createClient();
 
-  // Получаем счетчики
-  const { count: usersCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-  const { count: listingsCount } = await supabase.from('listings').select('*', { count: 'exact', head: true });
-  const { count: complaintsCount } = await supabase.from('complaints').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-  const { count: bannedCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('is_banned', true);
+  // Получаем статистику параллельно
+  const [
+    { count: usersCount },
+    { count: listingsCount },
+    { count: complaintsCount },
+    { count: bansCount }
+  ] = await Promise.all([
+    supabase.from('profiles').select('*', { count: 'exact', head: true }),
+    supabase.from('listings').select('*', { count: 'exact', head: true }),
+    supabase.from('complaints').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('blacklist_entries').select('*', { count: 'exact', head: true })
+  ]);
+
+  const stats = [
+    { title: 'Użytkownicy', value: usersCount || 0, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { title: 'Ogłoszenia', value: listingsCount || 0, icon: FileText, color: 'text-green-600', bg: 'bg-green-50' },
+    { title: 'Zgłoszenia', value: complaintsCount || 0, icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { title: 'Zablokowani', value: bansCount || 0, icon: ShieldBan, color: 'text-red-600', bg: 'bg-red-50' },
+  ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Dashboard</h1>
-        <p className="text-gray-500 mt-1">Przegląd aktywności w serwisie Snow&Go.</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-4 bg-blue-50 text-[#0071e3] rounded-2xl">
-            <Users className="w-8 h-8" />
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {stats.map((stat, i) => (
+        <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
+          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${stat.bg} ${stat.color}`}>
+            <stat.icon className="w-7 h-7" />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Użytkownicy</p>
-            <p className="text-3xl font-semibold text-gray-900">{usersCount || 0}</p>
+            <p className="text-gray-500 text-sm font-medium">{stat.title}</p>
+            <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
           </div>
         </div>
-
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-4 bg-green-50 text-green-600 rounded-2xl">
-            <Map className="w-8 h-8" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Ogłoszenia</p>
-            <p className="text-3xl font-semibold text-gray-900">{listingsCount || 0}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-4 bg-orange-50 text-orange-600 rounded-2xl">
-            <AlertCircle className="w-8 h-8" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Nowe zgłoszenia</p>
-            <p className="text-3xl font-semibold text-gray-900">{complaintsCount || 0}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-4 bg-red-50 text-red-600 rounded-2xl">
-            <ShieldBan className="w-8 h-8" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-gray-500 mb-1">Zbanowani</p>
-            <p className="text-3xl font-semibold text-gray-900">{bannedCount || 0}</p>
-          </div>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
 
-// 2. Синхронная обертка с Suspense
-export default function AdminDashboard() {
+export default function AdminDashboardPage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="text-gray-500 text-lg">Ładowanie statystyk...</div>
+    <div className="max-w-6xl mx-auto space-y-8">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Dashboard</h1>
+        <p className="text-gray-500 mt-1">Przegląd statystyk serwisu Snow&Go.</p>
       </div>
-    }>
-      <DashboardContent />
-    </Suspense>
+
+      {/* ОБОРАЧИВАЕМ В SUSPENSE, ЧТОБЫ NEXT.JS НЕ РУГАЛСЯ */}
+      <Suspense fallback={
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 h-28 animate-pulse flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gray-100"></div>
+              <div className="space-y-2">
+                <div className="h-4 w-20 bg-gray-100 rounded"></div>
+                <div className="h-8 w-12 bg-gray-100 rounded"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      }>
+        <DashboardStats />
+      </Suspense>
+    </div>
   );
 }
