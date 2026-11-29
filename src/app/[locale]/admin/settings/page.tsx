@@ -40,7 +40,7 @@ function SettingsForm() {
           <p className="text-gray-500 mt-1">Zarządzaj treściami, banerem i FAQ.</p>
         </div>
         
-        {/* ТАБЫ ЯЗЫКОВ (ИСПРАВЛЕНО ОТ ANY) */}
+        {/* ТАБЫ ЯЗЫКОВ */}
         <div className="flex bg-gray-100 p-1 rounded-xl">
           {(['pl', 'en', 'uk'] as const).map((lang) => (
             <button 
@@ -57,7 +57,7 @@ function SettingsForm() {
 
       <form action={saveSettings} className="space-y-8">
         
-        {/* БЛОК ГЛАВНОЙ СТРАНИЦЫ */}
+        {/* БЛОК ГЛАВНОЙ СТРАНИЦЫ (ВОЗВРАЩЕН) */}
         <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
           <div>
             <h2 className="text-xl font-semibold text-gray-900 mb-1">Strona główna ({activeTab.toUpperCase()})</h2>
@@ -92,6 +92,20 @@ function SettingsForm() {
               rows={4}
               className="w-full font-mono text-sm bg-[#f5f5f7] border-none rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
             />
+          </div>
+
+          {/* ЧЕКБОКС ДЛЯ СКРЫТИЯ ЯЗЫКОВ */}
+          <div className="pt-4 border-t border-gray-100">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input 
+                type="checkbox" 
+                name="show_language_switcher" 
+                value="true"
+                defaultChecked={getVal('show_language_switcher') === 'true'}
+                className="w-5 h-5 rounded text-[#0066cc] focus:ring-[#0066cc]" 
+              />
+              <span className="font-medium text-gray-900">Pokaż przełącznik języka w nagłówku</span>
+            </label>
           </div>
         </div>
 

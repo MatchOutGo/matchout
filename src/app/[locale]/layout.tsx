@@ -50,6 +50,7 @@ async function Header() {
   let unreadCount = 0;
   let notifCount = 0;
   let activeBan = null;
+  let showLanguageSwitcher = true;
 
   if (user) {
     const { data } = await supabase.from('profiles').select('first_name, avatar_url, phone, role, is_banned').eq('id', user.id).single();
@@ -67,9 +68,10 @@ async function Header() {
     notifCount = nCount || 0;
   }
 
-  // ЧИТАЕМ ФЛАГ ИЗ БАЗЫ
-  const { data: featureFlags } = await supabase.from('dictionaries').select('*').eq('category', 'feature_flag');
-  const showLanguageSwitcher = featureFlags?.find(f => f.value === 'show_language_switcher')?.is_active ?? true;
+  // ЧИТАЕМ ФЛАГ ИЗ site_settings
+  const { data: settings } = await supabase.from('site_settings').select('*');
+  const langFlag = settings?.find(s => s.key === 'show_language_switcher')?.value;
+  showLanguageSwitcher = langFlag === 'true';
 
   const isProfileIncomplete = !!(user && (!profile?.first_name || profile?.phone === 'BRAK' || !profile?.phone));
 
@@ -87,7 +89,7 @@ async function Header() {
             unreadCount={unreadCount}
             notifCount={notifCount}
             isProfileIncomplete={isProfileIncomplete}
-            showLanguageSwitcher={showLanguageSwitcher} // <-- ПЕРЕДАЕМ ФЛАГ
+            showLanguageSwitcher={showLanguageSwitcher}
           />
         </div>
       </header>
@@ -134,7 +136,6 @@ export default async function LocaleLayout({
             <p>© 2026 Snow&Go. {t('rights')}</p>
           </div>
 
-          {/* СОЦСЕТИ (ТВОИ ИЗМЕНЕНИЯ СОХРАНЕНЫ) */}
           <div className="flex items-center gap-4">
             <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#0066cc] transition-colors">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">

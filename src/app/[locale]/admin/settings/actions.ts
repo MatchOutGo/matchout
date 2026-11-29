@@ -6,19 +6,19 @@ import { revalidatePath } from 'next/cache'
 export async function saveSettings(formData: FormData) {
   const supabase = await createClient()
   
-  // Собираем абсолютно все данные из формы
   const updates: { key: string, value: string }[] = []
 
+  // Обрабатываем чекбокс языков (если его нет в форме - значит false)
+  const showLang = formData.get('show_language_switcher') === 'true' ? 'true' : 'false'
+  updates.push({ key: 'show_language_switcher', value: showLang })
+
   formData.forEach((value, key) => {
-    // Пропускаем служебные поля, если они есть (например, $ACTION_ID)
-    if (key.startsWith('$ACTION')) return
-    
+    if (key.startsWith('$ACTION') || key === 'show_language_switcher') return
     if (typeof value === 'string') {
       updates.push({ key, value })
     }
   })
 
-  // Отправляем в базу пачкой
   for (const update of updates) {
     await supabase.from('site_settings').upsert(
       { key: update.key, value: update.value }, 
