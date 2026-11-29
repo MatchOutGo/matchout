@@ -8,7 +8,7 @@ export async function saveSettings(formData: FormData) {
   
   const updates: { key: string, value: string }[] = []
 
-  // Обрабатываем чекбокс языков (если его нет в форме - значит false)
+  // Обработка чекбокса (если снят - отправляем 'false')
   const showLang = formData.get('show_language_switcher') === 'true' ? 'true' : 'false'
   updates.push({ key: 'show_language_switcher', value: showLang })
 

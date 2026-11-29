@@ -16,7 +16,7 @@ type Profile = {
 }
 
 export default function HeaderClient({ 
-  user, profile, unreadCount, notifCount, isProfileIncomplete, showLanguageSwitcher = true
+  user, profile, unreadCount, notifCount, isProfileIncomplete, showLanguageSwitcher = false
 }: { 
   user: User | null, 
   profile: Profile | null, 
@@ -91,7 +91,7 @@ export default function HeaderClient({
             )}
           </Link>
 
-          {/* СКРЫВАЕМ ПЕРЕКЛЮЧАТЕЛЬ, ЕСЛИ ФЛАГ ВЫКЛЮЧЕН */}
+          {/* СКРЫТО, ЕСЛИ ФЛАГ FALSE */}
           {showLanguageSwitcher && (
             <div className="relative">
               <select 
@@ -121,17 +121,13 @@ export default function HeaderClient({
             </div>
           </Link>
 
-          <button 
-            onClick={handleLogout}
-            className="text-gray-400 hover:text-red-500 transition-colors p-1"
-            title="Wyloguj"
-          >
+          <button onClick={handleLogout} className="text-gray-400 hover:text-red-500 transition-colors p-1" title="Wyloguj">
             <LogOut className="w-5 h-5" />
           </button>
         </>
       ) : (
         <>
-          {/* СКРЫВАЕМ ПЕРЕКЛЮЧАТЕЛЬ, ЕСЛИ ФЛАГ ВЫКЛЮЧЕН */}
+          {/* СКРЫТО, ЕСЛИ ФЛАГ FALSE */}
           {showLanguageSwitcher && (
             <div className="relative">
               <select 
@@ -148,10 +144,7 @@ export default function HeaderClient({
             </div>
           )}
 
-          <Link 
-            href="/login" 
-            className="text-[14px] font-medium text-white bg-[#0066cc] hover:bg-[#004c99] px-6 py-2.5 rounded-full transition-colors shadow-sm"
-          >
+          <Link href="/login" className="text-[14px] font-medium text-white bg-[#0066cc] hover:bg-[#004c99] px-6 py-2.5 rounded-full transition-colors shadow-sm">
             {t('login')}
           </Link>
         </>
