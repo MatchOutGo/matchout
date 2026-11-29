@@ -40,6 +40,7 @@ function SettingsForm() {
           <p className="text-gray-500 mt-1">Zarządzaj treściami, banerem i FAQ.</p>
         </div>
         
+        {/* ТАБЫ ЯЗЫКОВ */}
         <div className="flex bg-gray-100 p-1 rounded-xl">
           {(['pl', 'en', 'uk'] as const).map((lang) => (
             <button 
@@ -108,6 +109,7 @@ function SettingsForm() {
           </div>
         </div>
 
+        {/* БЛОК FAQ */}
         <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
           <div>
             <h2 className="text-xl font-semibold text-gray-900 mb-1">FAQ ({activeTab.toUpperCase()})</h2>
@@ -116,6 +118,7 @@ function SettingsForm() {
           <FAQManager key={activeTab} lang={activeTab} initialFaqs={getFaqs(activeTab)} />
         </div>
 
+        {/* БЛОК КОНТАКТОВ */}
         <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
           <div>
             <h2 className="text-xl font-semibold text-gray-900 mb-1">Dane kontaktowe</h2>
