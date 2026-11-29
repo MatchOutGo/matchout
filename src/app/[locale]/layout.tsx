@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import HeaderClient from "./HeaderClient";
 import BanBanner from "@/components/BanBanner";
+import CookieSettingsButton from "@/components/CookieSettingsButton"; // <-- ИМПОРТ
 import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -132,15 +133,8 @@ export default async function LocaleLayout({
             <Link href="/faq" className="hover:text-[#0066cc] transition-colors">{t('faq')}</Link>
             <Link href="/terms" className="hover:text-[#0066cc] transition-colors">{t('terms')}</Link>
             <Link href="/privacy" className="hover:text-[#0066cc] transition-colors">{t('privacy')}</Link>
-            <button 
-              onClick={() => {
-                document.cookie = "cookie_consent=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                window.location.reload();
-              }} 
-              className="hover:text-[#0066cc] transition-colors"
-            >
-              {t('cookieSettings')}
-            </button>
+            {/* ИСПОЛЬЗУЕМ НОВЫЙ КОМПОНЕНТ */}
+            <CookieSettingsButton text={t('cookieSettings')} />
           </div>
         </div>
       </footer>
