@@ -4,8 +4,8 @@ import { Suspense } from 'react';
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import Link from 'next/link';
-import { LayoutDashboard, Users, FileText, AlertTriangle, Settings2 } from 'lucide-react';
+import Link from 'next/link'; 
+import { LayoutDashboard, Users, FileText, AlertTriangle, Settings2, Settings } from 'lucide-react';
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   await connection();
@@ -42,6 +42,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
           <Link href="/admin/dictionaries" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-50 text-gray-700 font-medium transition-colors">
             <Settings2 className="w-5 h-5 text-gray-400" /> Słowniki
+          </Link>
+          <Link href="/admin/settings" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-50 text-gray-700 font-medium transition-colors">
+            <Settings className="w-5 h-5 text-gray-400" /> Ustawienia
           </Link>
         </nav>
       </aside>
