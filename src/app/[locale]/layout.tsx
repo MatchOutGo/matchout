@@ -50,7 +50,7 @@ async function Header() {
   let unreadCount = 0;
   let notifCount = 0;
   let activeBan = null;
-  let showLanguageSwitcher = false; // <-- ПО УМОЛЧАНИЮ СКРЫТО
+  let showLanguageSwitcher = false;
 
   if (user) {
     const { data } = await supabase.from('profiles').select('first_name, avatar_url, phone, role, is_banned').eq('id', user.id).single();
@@ -70,7 +70,7 @@ async function Header() {
 
   const { data: settings } = await supabase.from('site_settings').select('*');
   const langFlag = settings?.find(s => s.key === 'show_language_switcher')?.value;
-  showLanguageSwitcher = langFlag === 'true'; // Включится только если в базе строго 'true'
+  showLanguageSwitcher = langFlag === 'true';
 
   const isProfileIncomplete = !!(user && (!profile?.first_name || profile?.phone === 'BRAK' || !profile?.phone));
 
@@ -79,7 +79,10 @@ async function Header() {
       {activeBan && <BanBanner reason={activeBan.reason} expiresAt={activeBan.expires_at} />}
       <header className="sticky top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-gray-200/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          {/* ВОЗВРАЩАЕМ ЛОГОТИП */}
           <Link href="/" className="flex items-center gap-2 group">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="Snow&Go" className="h-8 w-auto rounded" />
             <span className="text-xl font-bold text-gray-900 group-hover:text-[#0066cc] transition-colors">Snow&Go</span>
           </Link>
           <HeaderClient
