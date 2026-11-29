@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { login } from './actions'
 import Link from 'next/link'
+import SocialAuthButtons from '@/components/SocialAuthButtons' // <-- Импорт кнопки
 
 async function LoginForm({
   searchParams,
@@ -22,7 +23,21 @@ async function LoginForm({
         </div>
       )}
 
-      <form className="mt-8 space-y-4">
+      {/* Кнопка Google */}
+      <SocialAuthButtons />
+
+      {/* Разделитель */}
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-gray-300"></div>
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="px-2 bg-white text-gray-500">lub</span>
+        </div>
+      </div>
+
+      {/* Старая форма */}
+      <form className="space-y-4">
         <div>
           <label className="text-sm font-medium text-gray-700">Email</label>
           <input name="email" type="email" required className="mt-1 w-full rounded-md border border-gray-300 p-2" />

@@ -143,6 +143,7 @@ async function LandingContent() {
         </div>
       )}
 
+      {/* ИЗМЕНЕННЫЙ БЛОК QR (PWA) */}
       <div 
         className="flex flex-col sm:flex-row items-center gap-4 bg-white p-4 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-12 anim-fade-in hover:shadow-lg transition-shadow duration-300"
         style={{ animationDelay: '1.6s' }}
@@ -156,8 +157,8 @@ async function LandingContent() {
           />
         </div>
         <div className="text-center sm:text-left pr-2">
-          <p className="text-base font-bold text-gray-900 mb-0.5">Pobierz aplikację</p>
-          <p className="text-xs text-gray-500 leading-tight">Zeskanuj kod i ciesz się wyjazdami!</p>
+          <p className="text-base font-bold text-gray-900 mb-0.5">Dodaj do ekranu głównego</p>
+          <p className="text-xs text-gray-500 leading-tight">Zeskanuj kod telefonem i korzystaj z Snow&Go jak z aplikacji!</p>
         </div>
       </div>
 
@@ -174,8 +175,10 @@ async function LandingContent() {
             {recentListings.map((listing: any) => {
               const activityLabel = activities.find(a => a.value === listing.activity)?.label_pl || listing.activity;
               const author = Array.isArray(listing.profiles) ? listing.profiles[0] : listing.profiles;
-              const dateStartFormatted = listing.date_start ? new Date(listing.date_start).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
-              const dateEndFormatted = listing.date_end ? new Date(listing.date_end).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
+              
+              // ДОБАВЛЕН ГОД
+              const dateStartFormatted = listing.date_start ? new Date(listing.date_start).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+              const dateEndFormatted = listing.date_end ? new Date(listing.date_end).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
               return (
                 <Link 
@@ -211,6 +214,18 @@ async function LandingContent() {
                         <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                         <span>{author?.first_name || t('userFallback')}</span>
                       </div>
+                    </div>
+
+                    {/* ДОБАВЛЕНЫ МЕСТА И ЦЕНА */}
+                    <div className="pt-3 mt-4 border-t border-gray-100 flex items-center justify-between">
+                      <span className="text-[12px] font-semibold text-[#0066cc] bg-indigo-50 px-2.5 py-1 rounded-md">
+                        {listing.current_participants} / {listing.max_participants} osób
+                      </span>
+                      {(listing.fixed_price_no_meals || listing.fixed_price_with_meals) && (
+                        <span className="text-sm font-bold text-gray-900">
+                          {listing.fixed_price_no_meals || listing.fixed_price_with_meals} zł
+                        </span>
+                      )}
                     </div>
                   </div>
                 </Link>

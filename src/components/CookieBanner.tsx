@@ -1,17 +1,66 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Cookie } from 'lucide-react'
 
+// Вынесли функцию за пределы компонента, чтобы не было проблем с зависимостями useEffect
+const loadAnalyticsScripts = () => {
+  if (typeof window === 'undefined') return;
+  if (document.getElementById('ga4-script')) return;
+
+  const windowAny = window as any;
+
+  // 1. Google Analytics (GA4)
+  const gaScript = document.createElement('script')
+  gaScript.id = 'ga4-script'
+  gaScript.async = true
+  gaScript.src = `https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX` // Замени на свой ID
+  document.head.appendChild(gaScript)
+
+  windowAny.dataLayer = windowAny.dataLayer || [];
+  function gtag(...args: any[]) {
+    windowAny.dataLayer.push(args);
+  }
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX'); // Замени на свой ID
+
+  // 2. Meta Pixel (Facebook)
+  if (!windowAny.fbq) {
+    const n: any = function(...args: any[]) {
+      if (n.callMethod) {
+        n.callMethod(...args);
+      } else {
+        n.queue.push(args);
+      }
+    };
+    windowAny.fbq = n;
+    if (!windowAny._fbq) windowAny._fbq = n;
+    n.push = n;
+    n.loaded = true;
+    n.version = '2.0';
+    n.queue = [];
+    
+    const t = document.createElement('script');
+    t.async = true;
+    t.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    const s = document.getElementsByTagName('script')[0];
+    s.parentNode?.insertBefore(t, s);
+  }
+  windowAny.fbq('init', '123456789012345'); // Замени на свой Pixel ID
+  windowAny.fbq('track', 'PageView');
+}
+
 export default function CookieBanner() {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    // Проверяем, давал ли уже пользователь согласие
     const consent = localStorage.getItem('cookie_consent')
-    if (!consent) {
-      // Небольшая задержка, чтобы баннер выехал плавно после загрузки страницы
+    
+    if (consent === 'true') {
+      loadAnalyticsScripts()
+    } else if (!consent) {
       const timer = setTimeout(() => setIsVisible(true), 1000)
       return () => clearTimeout(timer)
     }
@@ -19,6 +68,7 @@ export default function CookieBanner() {
 
   const acceptCookies = () => {
     localStorage.setItem('cookie_consent', 'true')
+    loadAnalyticsScripts()
     setIsVisible(false)
   }
 

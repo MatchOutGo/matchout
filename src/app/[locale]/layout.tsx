@@ -10,7 +10,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import HeaderClient from "./HeaderClient";
 import BanBanner from "@/components/BanBanner";
-import CookieSettingsButton from "@/components/CookieSettingsButton"; // <-- ИМПОРТ
+import CookieSettingsButton from "@/components/CookieSettingsButton";
+import CookieBanner from "@/components/CookieBanner"; // <-- Импорт баннера
+import { Instagram, Facebook } from 'lucide-react'; // <-- Иконки соцсетей
 import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       url: 'https://www.snowandgo.pl',
       siteName: 'Snow&Go',
       images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Snow&Go Logo' }],
-      locale: locale === 'pl' ? 'pl_PL' : locale === 'uk' ? 'uk_UA' : 'en_US',
+      locale: locale === 'pl' ? 'pl_PL' : 'en_US',
       type: 'website',
     },
     twitter: {
@@ -128,16 +130,31 @@ export default async function LocaleLayout({
             <p>© 2026 Snow&Go. {t('rights')}</p>
           </div>
 
+          {/* СОЦСЕТИ */}
+          <div className="flex items-center gap-4">
+            <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#0066cc] transition-colors">
+              <Instagram className="w-5 h-5" />
+            </a>
+            <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#0066cc] transition-colors">
+              <Facebook className="w-5 h-5" />
+            </a>
+            <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#0066cc] transition-colors">
+              <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            </a>
+          </div>
+
           <div className="flex flex-wrap justify-center md:justify-end gap-x-8 gap-y-3 font-medium">
             <Link href="/contact" className="hover:text-[#0066cc] transition-colors">{t('contact')}</Link>
             <Link href="/faq" className="hover:text-[#0066cc] transition-colors">{t('faq')}</Link>
             <Link href="/terms" className="hover:text-[#0066cc] transition-colors">{t('terms')}</Link>
             <Link href="/privacy" className="hover:text-[#0066cc] transition-colors">{t('privacy')}</Link>
-            {/* ИСПОЛЬЗУЕМ НОВЫЙ КОМПОНЕНТ */}
             <CookieSettingsButton text={t('cookieSettings')} />
           </div>
         </div>
       </footer>
+      
+      {/* ПОДКЛЮЧАЕМ БАННЕР COOKIES */}
+      <CookieBanner />
     </NextIntlClientProvider>
   );
 }
