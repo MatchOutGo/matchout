@@ -91,6 +91,7 @@ export default function HeaderClient({
             )}
           </Link>
 
+          {/* СКРЫВАЕМ ПЕРЕКЛЮЧАТЕЛЬ, ЕСЛИ ФЛАГ ВЫКЛЮЧЕН */}
           {showLanguageSwitcher && (
             <div className="relative">
               <select 
@@ -130,6 +131,7 @@ export default function HeaderClient({
         </>
       ) : (
         <>
+          {/* СКРЫВАЕМ ПЕРЕКЛЮЧАТЕЛЬ, ЕСЛИ ФЛАГ ВЫКЛЮЧЕН */}
           {showLanguageSwitcher && (
             <div className="relative">
               <select 
