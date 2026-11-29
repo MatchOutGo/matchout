@@ -5,6 +5,9 @@ import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
 import { Users, FileText, AlertTriangle, ShieldBan } from 'lucide-react';
 
+// ГОВОРИМ NEXT.JS: "ЭТА СТРАНИЦА ДИНАМИЧЕСКАЯ, НЕ КЭШИРУЙ ЕЁ ПРИ СБОРКЕ"
+export const dynamic = 'force-dynamic';
+
 async function DashboardStats() {
   await connection();
   const supabase = await createClient();
