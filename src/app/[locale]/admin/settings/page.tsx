@@ -1,70 +1,110 @@
-import { Suspense } from 'react';
-import { createClient } from '@/utils/supabase/server';
-import { connection } from 'next/server';
-import { updateSettings } from './actions';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-async function SettingsContent() {
-  await connection();
-  const supabase = await createClient();
-  const { data: settings } = await supabase.from('site_settings').select('*');
+'use client'
+
+import { useState, useEffect } from 'react';
+import { createClient } from '@/utils/supabase/client';
+import { saveSettings } from './actions'; 
+import FAQManager from '@/components/FAQManager';
+import { Loader2 } from 'lucide-react';
+
+function SettingsForm() {
+  const [activeTab, setActiveTab] = useState<'pl' | 'en' | 'uk'>('pl');
+  const [settings, setSettings] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      const supabase = createClient();
+      const { data } = await supabase.from('site_settings').select('*');
+      const s: Record<string, string> = {};
+      data?.forEach(item => { s[item.key] = item.value || ''; });
+      setSettings(s);
+      setIsLoading(false);
+    };
+    fetchSettings();
+  }, []);
+
+  const getVal = (key: string) => settings[key] || '';
   
-  const textPl = settings?.find(s => s.key === 'landing_text_pl')?.value || '';
-  const textEn = settings?.find(s => s.key === 'landing_text_en')?.value || '';
-  const extraLines = settings?.find(s => s.key === 'landing_extra_lines')?.value || '[]';
-  const bannerUrl = settings?.find(s => s.key === 'landing_banner_url')?.value || '';
+  const getFaqs = (lang: string) => {
+    try { return JSON.parse(getVal(`faq_items_${lang}`)) || []; } catch { return []; }
+  };
+
+  if (isLoading) return <div className="text-center py-20 text-gray-500"><Loader2 className="w-8 h-8 animate-spin mx-auto mb-2"/> Ładowanie ustawień...</div>;
 
   return (
-    <form action={updateSettings} className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-8">
-      
-      {/* Главный заголовок */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold border-b pb-2">Tekst główny (H1)</h2>
+    <div className="max-w-3xl mx-auto space-y-8 pb-20">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">Wersja Polska</label>
-          <textarea name="landing_text_pl" defaultValue={textPl} rows={2} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none focus:border-[#0066cc]" />
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Ustawienia serwisu</h1>
+          <p className="text-gray-500 mt-1">Zarządzaj treściami na stronie głównej, kontaktem i FAQ.</p>
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">English Version</label>
-          <textarea name="landing_text_en" defaultValue={textEn} rows={2} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none focus:border-[#0066cc]" />
-        </div>
-      </div>
-
-      {/* Дополнительные строки */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold border-b pb-2">Dodatkowe linie tekstu</h2>
-        <p className="text-sm text-gray-500">Dodaj linie w formacie JSON. Dostępne animacje: <code>slide-left</code>, <code>slide-right</code>, <code>fade-in</code>.</p>
-        <textarea 
-          name="landing_extra_lines" 
-          defaultValue={extraLines} 
-          rows={10} 
-          className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-mono text-sm outline-none focus:border-[#0066cc]" 
-        />
-      </div>
-
-      {/* Баннер (на будущее) */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold border-b pb-2">Baner reklamowy (opcjonalnie)</h2>
-        <p className="text-sm text-gray-500">Zostaw puste, aby wyświetlić domyślne wideo. Wpisz URL, aby wyświetlić obrazek reklamowy.</p>
-        <div>
-          <label className="block text-sm font-medium mb-1">URL obrazka (Baner)</label>
-          <input name="landing_banner_url" defaultValue={bannerUrl} placeholder="https://..." className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none focus:border-[#0066cc]" />
+        
+        {/* ТАБЫ ЯЗЫКОВ */}
+        <div className="flex bg-gray-100 p-1 rounded-xl">
+          {['pl', 'en', 'uk'].map((lang) => (
+            <button 
+              key={lang}
+              type="button"
+              onClick={() => setActiveTab(lang as any)}
+              className={`px-6 py-2 rounded-lg text-sm font-bold uppercase transition-all ${activeTab === lang ? 'bg-white text-[#0066cc] shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+            >
+              {lang}
+            </button>
+          ))}
         </div>
       </div>
 
-      <button type="submit" className="bg-[#0066cc] text-white px-8 py-3 rounded-xl font-medium hover:bg-[#004c99] transition-colors">
-        Zapisz zmiany
-      </button>
-    </form>
+      <form action={saveSettings} className="space-y-8">
+        
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">FAQ ({activeTab.toUpperCase()})</h2>
+            <p className="text-sm text-gray-500">Dodawaj, edytuj i usuwaj pytania dla języka: {activeTab.toUpperCase()}.</p>
+          </div>
+          <FAQManager 
+            key={activeTab} 
+            lang={activeTab}
+            initialFaqs={getFaqs(activeTab)} 
+          />
+        </div>
+
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">Dane kontaktowe</h2>
+            <p className="text-sm text-gray-500">Informacje wyświetlane na stronie /contact.</p>
+          </div>
+          
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Adres e-mail (wspólny dla wszystkich)</label>
+            <input 
+              name="contact_email" 
+              defaultValue={getVal('contact_email')} 
+              placeholder="contact@snowandgo.pl"
+              className="w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Godziny pracy ({activeTab.toUpperCase()})</label>
+            <input 
+              name={`contact_hours_${activeTab}`}
+              defaultValue={getVal(`contact_hours_${activeTab}`)} 
+              placeholder="np. Codziennie od 12:00 do 18:00"
+              className="w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
+        </div>
+
+        <button type="submit" className="w-full py-4 bg-[#0066cc] text-white text-[17px] rounded-full font-medium hover:bg-[#004c99] transition-colors shadow-lg">
+          Zapisz ustawienia
+        </button>
+      </form>
+    </div>
   );
 }
 
 export default function AdminSettingsPage() {
-  return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-3xl font-semibold">Ustawienia strony</h1>
-      <Suspense fallback={<div>Ładowanie...</div>}>
-        <SettingsContent />
-      </Suspense>
-    </div>
-  );
+  return <SettingsForm />;
 }

@@ -20,6 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL('https://www.snowandgo.pl'), 
     title: t('title'),
     description: t('description'),
+    // --- ДОБАВЛЯЕМ КАНОНИЧЕСКИЙ URL ---
+    alternates: {
+      canonical: '/',
+    },
     openGraph: {
       title: t('title'),
       description: t('description'),
@@ -33,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
           alt: 'Snow&Go Logo',
         },
       ],
-      locale: locale === 'pl' ? 'pl_PL' : 'en_US',
+      locale: locale === 'pl' ? 'pl_PL' : locale === 'uk' ? 'uk_UA' : 'en_US',
       type: 'website',
     },
     twitter: {
@@ -98,7 +102,6 @@ function HeaderSkeleton() {
   return <header className="h-16 bg-white/70 border-b border-gray-200/50"></header>;
 }
 
-// ВЫНОСИМ ВСЮ ЛОГИКУ С PARAMS В ОТДЕЛЬНЫЙ КОМПОНЕНТ
 async function LocaleLayoutContent({
   children,
   params
@@ -113,6 +116,7 @@ async function LocaleLayoutContent({
   }
 
   const messages = await getMessages();
+  const t = await getTranslations('Footer');
 
   return (
     <NextIntlClientProvider messages={messages} locale={locale}>
@@ -120,24 +124,40 @@ async function LocaleLayoutContent({
         <Header />
       </Suspense>
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-12rem)]">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-16rem)]">
         {children}
       </main>
 
-      <footer className="border-t border-gray-200/50 bg-white/50 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-          <p>© 2026 Snow&Go. Wszelkie prawa zastrzeżone.</p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-[#3a3a5c] transition-colors">Polityka Prywatności</Link>
-            <Link href="/terms" className="hover:text-[#3a3a5c] transition-colors">Regulamin</Link>
+      <footer className="border-t border-gray-200/50 bg-white mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row justify-between items-center gap-8 text-sm text-gray-500">
+          
+          <div className="flex flex-col items-center md:items-start gap-2">
+            <p className="font-semibold text-gray-900 text-lg">Snow&Go</p>
+            <p>© 2026 Snow&Go. {t('rights')}</p>
           </div>
+
+          <div className="flex flex-wrap justify-center md:justify-end gap-x-8 gap-y-3 font-medium">
+            <Link href="/contact" className="hover:text-[#0066cc] transition-colors">{t('contact')}</Link>
+            <Link href="/faq" className="hover:text-[#0066cc] transition-colors">{t('faq')}</Link>
+            <Link href="/terms" className="hover:text-[#0066cc] transition-colors">{t('terms')}</Link>
+            <Link href="/privacy" className="hover:text-[#0066cc] transition-colors">{t('privacy')}</Link>
+            <button 
+              onClick={() => {
+                document.cookie = "cookie_consent=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                window.location.reload();
+              }} 
+              className="hover:text-[#0066cc] transition-colors"
+            >
+              {t('cookieSettings')}
+            </button>
+          </div>
+          
         </div>
       </footer>
     </NextIntlClientProvider>
   );
 }
 
-// ОБОРАЧИВАЕМ В SUSPENSE НА САМОМ ВЕРХНЕМ УРОВНЕ
 export default function LocaleLayout({
   children,
   params

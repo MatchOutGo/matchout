@@ -6,8 +6,34 @@ import Link from 'next/link';
 import { MapPin, Calendar, ArrowLeft, Phone, MessageCircle, Edit, Trash2, Bus } from 'lucide-react';
 import { joinTrip, deleteListing } from './actions';
 import ReportButton from '@/components/ReportButton';
+import type { Metadata } from 'next';
 
 type Cost = { id: string; title: string; amount: number; is_shared: boolean };
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  
+  const { data: listing } = await supabase
+    .from('listings')
+    .select('title, description, cover_image')
+    .eq('id', id)
+    .single();
+
+  if (!listing) {
+    return { title: 'Nie znaleziono ogłoszenia | Snow&Go' };
+  }
+
+  return {
+    title: `${listing.title} | Snow&Go`,
+    description: listing.description?.substring(0, 160) || 'Dołącz do wyjazdu na narty z Snow&Go!',
+    openGraph: {
+      title: listing.title,
+      description: listing.description?.substring(0, 160),
+      images: listing.cover_image ? [{ url: listing.cover_image }] : [],
+    },
+  };
+}
 
 async function ListingDetails({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<{ error?: string }> }) {
   await connection();
@@ -57,13 +83,42 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
     await joinTrip(id);
   }
 
-  // ЛОГИКА ВЫВОДА ЦЕН
+  const isShared = listing.price_type?.includes('shared');
   const hasBothPrices = listing.fixed_price_no_meals && listing.fixed_price_with_meals;
   const hasFixedNoMeals = listing.fixed_price_no_meals && !listing.fixed_price_with_meals;
   const hasFixedWithMeals = listing.fixed_price_with_meals && !listing.fixed_price_no_meals;
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: listing.title,
+    startDate: listing.date_start,
+    endDate: listing.date_end,
+    eventStatus: 'https://schema.org/EventScheduled',
+    location: {
+      '@type': 'Place',
+      name: listing.cities?.[0] || 'Góry',
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: listing.countries?.[0] || 'PL',
+      },
+    },
+    image: listing.cover_image || 'https://www.snowandgo.pl/og-image.jpg',
+    description: listing.description?.substring(0, 200),
+    offers: {
+      '@type': 'Offer',
+      price: listing.fixed_price_with_meals || listing.fixed_price_no_meals || 0,
+      priceCurrency: 'PLN',
+    },
+  };
+
   return (
     <div className="max-w-5xl mx-auto pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <Link href="/" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 mb-6 transition-colors group">
         <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
         Wróć do ogłoszeń
@@ -108,9 +163,15 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
               </div>
             </div>
             
-            {/* ПРАВЫЙ ВЕРХНИЙ УГОЛ: ДВЕ ЦЕНЫ ИЛИ ОДНА */}
-            <div className="bg-[#f5f5f7] p-6 rounded-2xl text-center min-w-[240px] shrink-0 border border-gray-100">
-              {hasBothPrices ? (
+            {/* ПРАВЫЙ ВЕРХНИЙ УГОЛ: ЦЕНА */}
+            <div className="bg-[#f5f5f7] p-6 rounded-2xl text-center min-w-[240px] shrink-0 border border-gray-100 flex flex-col justify-center">
+              {isShared ? (
+                <>
+                  <p className="text-sm text-gray-500 mb-1">Typ kosztów</p>
+                  <p className="text-2xl font-semibold text-[#0066cc]">Koszty dzielone</p>
+                  <p className="text-xs text-gray-400 mt-2">Szczegóły w opisie oferty</p>
+                </>
+              ) : hasBothPrices ? (
                 <div className="space-y-4">
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Cena za osobę (bez wyżywienia)</p>
@@ -133,9 +194,8 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-gray-500 mb-1">Cena za osobę (dzielone)</p>
+                  <p className="text-sm text-gray-500 mb-1">Cena za osobę</p>
                   <p className="text-3xl font-semibold text-[#0066cc]">{Math.round(perPersonCost)} zł</p>
-                  <p className="text-xs text-gray-400 mt-1">Całkowity koszt: {totalCost} zł</p>
                 </>
               )}
             </div>
@@ -189,7 +249,8 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
                     </div>
                   )}
 
-                  {listing.prepayment_required && (
+                  {/* СКРЫВАЕМ ЗАЛИЧКУ ЕСЛИ ДЕЛИМЫЕ РАСХОДЫ */}
+                  {!isShared && listing.prepayment_required && (
                     <div className="bg-gray-50 p-4 rounded-xl col-span-2 flex justify-between items-center">
                       <p className="text-xs text-gray-500 uppercase tracking-wide">Wymagana zaliczka</p>
                       <p className="font-bold text-lg text-gray-900">{listing.prepayment_amount} zł</p>
@@ -222,7 +283,6 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
                     </a>
                   )}
                   
-                  {/* 1) Czat z organizatorem */}
                   <Link href={`/listings/${id}/chat`} className="w-full py-3 bg-[#0071e3] text-white rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-[#0077ed] transition-colors shadow-sm">
                     <MessageCircle className="w-4 h-4" /> Czat z organizatorem
                   </Link>

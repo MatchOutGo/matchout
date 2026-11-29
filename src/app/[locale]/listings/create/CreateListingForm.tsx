@@ -239,7 +239,7 @@ export default function CreateListingForm({
       <input type="hidden" name="cities" value={destCity ? JSON.stringify([destCity]) : '[]'} />
       
       <input type="hidden" name="pickup_cities" value={JSON.stringify(pickupCities)} />
-      <input type="hidden" name="prepayment_required" value={prepaymentRequired.toString()} />
+      <input type="hidden" name="prepayment_required" value={selectedPriceTypes.includes('shared') ? 'false' : prepaymentRequired.toString()} />
       <input type="hidden" name="price_type" value={selectedPriceTypes.join(',')} />
 
       <div className={cardClass}>
@@ -403,13 +403,16 @@ export default function CreateListingForm({
           </div>
         )}
 
-        <div className="bg-[#f5f5f7] p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-4">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input type="checkbox" checked={prepaymentRequired} onChange={(e) => setPrepaymentRequired(e.target.checked)} className="w-5 h-5 rounded text-[#0066cc]" />
-            <span className="font-medium text-gray-900">{t('deposit')}</span>
-          </label>
-          {prepaymentRequired && <div className="flex items-center gap-2"><input name="prepayment_amount" type="number" min="0" required value={prepaymentAmount} onChange={(e) => setPrepaymentAmount(e.target.value)} placeholder="Kwota" className={getInputClass('prepaymentAmount', 'w-32 bg-white')} /><span className="text-gray-500">zł</span></div>}
-        </div>
+        {/* БЛОК ЗАЛИЧКИ - СКРЫВАЕМ ЕСЛИ ВЫБРАНЫ ДЕЛИМЫЕ РАСХОДЫ */}
+        {!selectedPriceTypes.includes('shared') && (
+          <div className="bg-[#f5f5f7] p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-4">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={prepaymentRequired} onChange={(e) => setPrepaymentRequired(e.target.checked)} className="w-5 h-5 rounded text-[#0066cc]" />
+              <span className="font-medium text-gray-900">{t('deposit')}</span>
+            </label>
+            {prepaymentRequired && <div className="flex items-center gap-2"><input name="prepayment_amount" type="number" min="0" required value={prepaymentAmount} onChange={(e) => setPrepaymentAmount(e.target.value)} placeholder="Kwota" className={getInputClass('prepaymentAmount', 'w-32 bg-white')} /><span className="text-gray-500">zł</span></div>}
+          </div>
+        )}
 
         <div className="bg-orange-50 p-5 rounded-2xl border border-orange-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4">
           <div>

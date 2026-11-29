@@ -65,6 +65,14 @@
     "submitEdit": "Zapisz zmiany",
     "submitting": "Przetwarzanie..."
   },
+    "Footer": {
+    "contact": "Kontakt",
+    "faq": "FAQ & Pomoc",
+    "terms": "Regulamin serwisu",
+    "privacy": "Polityka prywatności i cookies",
+    "cookieSettings": "Ustawienia cookies",
+    "rights": "Wszelkie prawa zastrzeżone."
+  },
   "Sorting": {
     "title": "Sortowanie",
     "default": "Domyślne",

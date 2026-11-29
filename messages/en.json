@@ -10,7 +10,7 @@
     "completeProfile": "Complete profile!"
   },
   "Home": {
-    "title": "Find your crew.",
+    "title": "Ski trip seat finder",
     "subtitle": "Join a trip or create your own listing. Share costs, share the joy.",
     "createBtn": "Create listing",
     "noResults": "No listings for the selected filters.",
@@ -64,6 +64,14 @@
     "submit": "Publish listing",
     "submitEdit": "Save changes",
     "submitting": "Processing..."
+  },
+    "Footer": {
+    "contact": "Contact",
+    "faq": "FAQ & Help",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy & Cookies",
+    "cookieSettings": "Cookie Settings",
+    "rights": "All rights reserved."
   },
     "Metadata": {
     "title": "Search engine for free spots on multi-day ski trips",
@@ -119,7 +127,7 @@
     "showAll": "Show all"
   },
   "Landing": {
-    "defaultTitle": "Search for available spots on multi-day ski trips.",
+    "defaultTitle": "Ski trip seat finder",
     "btnSearch": "Search",
     "btnSearchSub": "Available spots for a trip",
     "btnOffer": "Offer",

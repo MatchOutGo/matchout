@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { useRouter, usePathname, Link } from '@/i18n/routing'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/utils/supabase/client'
-import { MessageCircle, Bell, LogOut } from 'lucide-react' // Добавили LogOut
+import { MessageCircle, Bell, LogOut, ChevronDown } from 'lucide-react'
 import { User } from '@supabase/supabase-js'
 
 type Profile = {
@@ -44,12 +44,11 @@ export default function HeaderClient({
     return () => { supabase.removeChannel(channel) }
   }, [user?.id, supabase, router])
 
-  const toggleLanguage = () => {
-    const nextLocale = locale === 'pl' ? 'en' : 'pl';
+  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextLocale = e.target.value;
     router.replace(pathname, { locale: nextLocale });
   }
 
-  // ФУНКЦИЯ ВЫХОДА
   const handleLogout = async () => {
     await supabase.auth.signOut()
     router.refresh()
@@ -88,12 +87,19 @@ export default function HeaderClient({
             )}
           </Link>
 
-          <button 
-            onClick={toggleLanguage}
-            className="text-[13px] font-bold text-gray-500 hover:text-gray-900 transition-colors uppercase border border-gray-200 px-2.5 py-1 rounded-md bg-white shadow-sm"
-          >
-            {locale === 'pl' ? 'EN' : 'PL'}
-          </button>
+          {/* ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (ВЫПАДАЮЩИЙ СПИСОК) */}
+          <div className="relative">
+            <select 
+              value={locale} 
+              onChange={handleLanguageChange}
+              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors"
+            >
+              <option value="pl">PL</option>
+              <option value="en">EN</option>
+              <option value="uk">UA</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
 
           <Link href="/profile" className="flex items-center gap-2 hover:opacity-70 transition-opacity">
             <span className="text-[14px] font-medium text-gray-900 hidden sm:block">
@@ -108,7 +114,6 @@ export default function HeaderClient({
             </div>
           </Link>
 
-          {/* КНОПКА ВЫХОДА */}
           <button 
             onClick={handleLogout}
             className="text-gray-400 hover:text-red-500 transition-colors p-1"
@@ -119,12 +124,19 @@ export default function HeaderClient({
         </>
       ) : (
         <>
-          <button 
-            onClick={toggleLanguage}
-            className="text-[13px] font-bold text-gray-500 hover:text-gray-900 transition-colors uppercase border border-gray-200 px-2.5 py-1 rounded-md bg-white shadow-sm"
-          >
-            {locale === 'pl' ? 'EN' : 'PL'}
-          </button>
+          {/* ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ ДЛЯ ГОСТЕЙ */}
+          <div className="relative">
+            <select 
+              value={locale} 
+              onChange={handleLanguageChange}
+              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors"
+            >
+              <option value="pl">PL</option>
+              <option value="en">EN</option>
+              <option value="uk">UA</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
 
           <Link 
             href="/login" 
