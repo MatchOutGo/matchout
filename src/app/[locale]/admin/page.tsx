@@ -5,8 +5,9 @@ import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
 import { Users, FileText, AlertTriangle, ShieldBan } from 'lucide-react';
 
-// ГОВОРИМ NEXT.JS: "ЭТА СТРАНИЦА ДИНАМИЧЕСКАЯ, НЕ КЭШИРУЙ ЕЁ ПРИ СБОРКЕ"
-export const dynamic = 'force-dynamic';
+// ❌ УДАЛЕНО: export const dynamic = 'force-dynamic';
+// При включенных Cache Components эта директива несовместима.
+// Динамичность обеспечивается вызовом connection() внутри Suspense.
 
 async function DashboardStats() {
   await connection();
