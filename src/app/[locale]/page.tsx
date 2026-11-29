@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
+import { unstable_noStore as noStore } from 'next/cache'; // <-- ОТКЛЮЧАЕТ КЭШ (чтобы админка работала)
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { Search, PlusCircle, ArrowRight, MapPin, Calendar, User } from 'lucide-react';
@@ -11,6 +12,7 @@ type ExtraLine = { id: string, text: string, isActive: boolean, animation: strin
 type DictItem = { value: string; label_pl: string };
 
 async function LandingContent() {
+  noStore(); // <-- Важно!
   await connection();
   const supabase = await createClient();
   const locale = await getLocale();
@@ -24,6 +26,7 @@ async function LandingContent() {
   const customBannerUrl = settings?.find(s => s.key === 'landing_banner_url')?.value;
   
   const isVideo = customBannerUrl?.match(/\.(mp4|webm|ogg)$/i);
+  const bannerUrl = customBannerUrl || '/images/activities/banner.mp4';
 
   const extraLinesKey = locale === 'pl' ? 'landing_extra_lines' : 'landing_extra_lines_en';
   let extraLines: ExtraLine[] = [];
@@ -47,75 +50,65 @@ async function LandingContent() {
     .limit(3);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] text-center px-4 overflow-hidden py-4 md:py-8">
+    // УМЕНЬШИЛИ py-4 на py-2 для мобилок
+    <div className="flex flex-col items-center justify-center min-h-[80vh] text-center px-4 overflow-hidden py-2 md:py-6">
       
-      {/* БАННЕР */}
-      <div className="w-full max-w-4xl mb-6 overflow-hidden rounded-[1.5rem] shadow-xl anim-fade-in bg-gray-100">
-        {customBannerUrl ? (
-          isVideo ? (
-            <video 
-              src={customBannerUrl} 
-              autoPlay 
-              loop 
-              muted 
-              playsInline 
-              className="w-full h-[180px] md:h-[260px] object-cover object-center"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img 
-              src={customBannerUrl} 
-              alt="Snow&Go Banner" 
-              className="w-full h-[180px] md:h-[260px] object-cover object-center" 
-            />
-          )
-        ) : (
+      {/* СЖАТЫЙ БАННЕР */}
+      <div className="w-full max-w-4xl mb-4 overflow-hidden rounded-[1.5rem] shadow-xl anim-fade-in bg-gray-100">
+        {isVideo ? (
           <video 
-            src="/images/activities/banner.mp4"
+            src={bannerUrl} 
             autoPlay 
             loop 
             muted 
             playsInline 
-            className="w-full h-[180px] md:h-[260px] object-cover object-center"
+            className="w-full h-[120px] md:h-[200px] object-cover object-center"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img 
+            src={bannerUrl} 
+            alt="Snow&Go Banner" 
+            className="w-full h-[120px] md:h-[200px] object-cover object-center" 
           />
         )}
       </div>
 
-      <h1 className="text-2xl md:text-4xl font-black text-[#0066cc] tracking-tighter leading-tight max-w-3xl mb-6 anim-fade-in" style={{ animationDelay: '0.2s' }}>
+      {/* СЖАТЫЙ ЗАГОЛОВОК */}
+      <h1 className="text-xl md:text-3xl font-black text-[#0066cc] tracking-tighter leading-tight max-w-3xl mb-4 anim-fade-in" style={{ animationDelay: '0.2s' }}>
         {landingText}
       </h1>
 
-      {/* КНОПКИ С ОБМЕНЯННЫМИ ЦВЕТАМИ */}
-      <div className="flex flex-col sm:flex-row gap-4 w-full max-w-2xl justify-center mb-6 anim-fade-in" style={{ animationDelay: '0.4s' }}>
+      {/* КНОПКИ С УМЕНЬШЕННЫМ PADDING */}
+      <div className="flex flex-col sm:flex-row gap-3 w-full max-w-2xl justify-center mb-4 anim-fade-in" style={{ animationDelay: '0.4s' }}>
         
-        {/* SZUKAM (Теперь синяя) */}
-        <Link href="/search" className="flex-1 flex flex-col items-center justify-center gap-2 bg-[#0066cc] border-2 border-[#0066cc] hover:bg-[#004c99] p-5 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 group">
-          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-            <Search className="w-6 h-6" />
+        <Link href="/search" className="flex-1 flex flex-col items-center justify-center gap-1 bg-[#0066cc] border-2 border-[#0066cc] hover:bg-[#004c99] p-4 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 group">
+          <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+            <Search className="w-5 h-5" />
           </div>
-          <span className="text-xl font-bold text-white">{t('btnSearch')}</span>
-          <span className="text-sm text-blue-100 font-medium">{t('btnSearchSub')}</span>
+          <span className="text-lg font-bold text-white">{t('btnSearch')}</span>
+          <span className="text-xs text-blue-100 font-medium">{t('btnSearchSub')}</span>
         </Link>
 
-        {/* OFERUJĘ (Теперь светло-голубая) */}
-        <Link href="/listings/create" className="flex-1 flex flex-col items-center justify-center gap-2 bg-[#eef4fc] border-2 border-[#0066cc] hover:bg-[#e2eefb] p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group">
-          <div className="w-12 h-12 rounded-full bg-[#0066cc] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
-            <PlusCircle className="w-6 h-6" />
+        <Link href="/listings/create" className="flex-1 flex flex-col items-center justify-center gap-1 bg-[#eef4fc] border-2 border-[#0066cc] hover:bg-[#e2eefb] p-4 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group">
+          <div className="w-10 h-10 rounded-full bg-[#0066cc] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
+            <PlusCircle className="w-5 h-5" />
           </div>
-          <span className="text-xl font-bold text-[#0066cc]">{t('btnOffer')}</span>
-          <span className="text-sm text-[#0066cc]/80 font-medium">{t('btnOfferSub')}</span>
+          <span className="text-lg font-bold text-[#0066cc]">{t('btnOffer')}</span>
+          <span className="text-xs text-[#0066cc]/80 font-medium">{t('btnOfferSub')}</span>
         </Link>
       </div>
 
-      <div className="mb-8 anim-fade-in" style={{ animationDelay: '0.5s' }}>
-        <Link href="/listings" className="inline-flex items-center justify-center gap-2 bg-white text-[#0066cc] border-2 border-[#0066cc] hover:bg-[#0066cc] hover:text-white px-8 py-3 rounded-full font-bold transition-all shadow-sm w-full sm:w-auto">
-          {t('seeMore')} <ArrowRight className="w-5 h-5" />
+      {/* КНОПКА ZOBACZ WIĘCEJ */}
+      <div className="mb-6 anim-fade-in" style={{ animationDelay: '0.5s' }}>
+        <Link href="/listings" className="inline-flex items-center justify-center gap-2 bg-white text-[#0066cc] border-2 border-[#0066cc] hover:bg-[#0066cc] hover:text-white px-6 py-2.5 rounded-full font-bold transition-all shadow-sm w-full sm:w-auto text-sm">
+          {t('seeMore')} <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
       {activeLines.length > 0 && (
-        <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 max-w-4xl mx-auto mb-10">
-          <div className="flex flex-col gap-2 flex-1 md:text-right">
+        <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 max-w-4xl mx-auto mb-8">
+          <div className="flex flex-col gap-1 flex-1 md:text-right">
             {activeLines.map((line, index) => {
               let animClass = 'anim-fade-in';
               if (line.animation === 'slide-left') animClass = 'anim-slide-left';
@@ -133,19 +126,19 @@ async function LandingContent() {
             })}
           </div>
 
-          <div className="hidden md:block w-[2px] h-24 bg-gray-300 rounded-full shrink-0 anim-fade-in" style={{ animationDelay: '1.2s' }}></div>
+          <div className="hidden md:block w-[2px] h-20 bg-gray-300 rounded-full shrink-0 anim-fade-in" style={{ animationDelay: '1.2s' }}></div>
 
           <div className="flex-1 text-center md:text-left anim-fade-in" style={{ animationDelay: '1.4s' }}>
-            <p className="text-lg md:text-xl font-bold text-gray-900 leading-tight">
+            <p className="text-base md:text-lg font-bold text-gray-900 leading-tight">
               W Snow&Go znajdziesz wszystko w jednym miejscu.
             </p>
           </div>
         </div>
       )}
 
-      {/* ИЗМЕНЕННЫЙ БЛОК QR (PWA) */}
+      {/* QR-КОД PWA (УМЕНЬШИЛИ ОТСТУПЫ) */}
       <div 
-        className="flex flex-col sm:flex-row items-center gap-4 bg-white p-4 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-12 anim-fade-in hover:shadow-lg transition-shadow duration-300"
+        className="flex flex-col sm:flex-row items-center gap-4 bg-white p-3 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-8 anim-fade-in hover:shadow-lg transition-shadow duration-300"
         style={{ animationDelay: '1.6s' }}
       >
         <div className="bg-white p-1.5 rounded-xl border border-gray-100 shadow-sm shrink-0">
@@ -153,11 +146,11 @@ async function LandingContent() {
           <img
             src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://snowandgo.pl"
             alt="QR Code"
-            className="w-16 h-16 rounded-lg"
+            className="w-14 h-14 rounded-lg"
           />
         </div>
         <div className="text-center sm:text-left pr-2">
-          <p className="text-base font-bold text-gray-900 mb-0.5">Dodaj do ekranu głównego</p>
+          <p className="text-sm font-bold text-gray-900 mb-0.5">Dodaj do ekranu głównego</p>
           <p className="text-xs text-gray-500 leading-tight">Zeskanuj kod telefonem i korzystaj z Snow&Go jak z aplikacji!</p>
         </div>
       </div>
@@ -176,7 +169,6 @@ async function LandingContent() {
               const activityLabel = activities.find(a => a.value === listing.activity)?.label_pl || listing.activity;
               const author = Array.isArray(listing.profiles) ? listing.profiles[0] : listing.profiles;
               
-              // ДОБАВЛЕН ГОД
               const dateStartFormatted = listing.date_start ? new Date(listing.date_start).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
               const dateEndFormatted = listing.date_end ? new Date(listing.date_end).toLocaleDateString(locale === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
@@ -216,7 +208,6 @@ async function LandingContent() {
                       </div>
                     </div>
 
-                    {/* ДОБАВЛЕНЫ МЕСТА И ЦЕНА */}
                     <div className="pt-3 mt-4 border-t border-gray-100 flex items-center justify-between">
                       <span className="text-[12px] font-semibold text-[#0066cc] bg-indigo-50 px-2.5 py-1 rounded-md">
                         {listing.current_participants} / {listing.max_participants} osób
