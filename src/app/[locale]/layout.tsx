@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { createClient } from "@/utils/supabase/server";
@@ -20,7 +20,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL('https://www.snowandgo.pl'), 
     title: t('title'),
     description: t('description'),
-    // --- ДОБАВЛЯЕМ КАНОНИЧЕСКИЙ URL ---
     alternates: {
       canonical: '/',
     },
@@ -102,7 +101,7 @@ function HeaderSkeleton() {
   return <header className="h-16 bg-white/70 border-b border-gray-200/50"></header>;
 }
 
-async function LocaleLayoutContent({
+export default async function LocaleLayout({
   children,
   params
 }: {
@@ -114,6 +113,9 @@ async function LocaleLayoutContent({
   if (!routing.locales.includes(locale as any)) {
     notFound();
   }
+
+  // Эта строчка сообщает Next.js, какой сейчас язык, без ошибок сборки
+  setRequestLocale(locale);
 
   const messages = await getMessages();
   const t = await getTranslations('Footer');
@@ -155,21 +157,5 @@ async function LocaleLayoutContent({
         </div>
       </footer>
     </NextIntlClientProvider>
-  );
-}
-
-export default function LocaleLayout({
-  children,
-  params
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-gray-500">Ładowanie...</div>}>
-      <LocaleLayoutContent params={params}>
-        {children}
-      </LocaleLayoutContent>
-    </Suspense>
   );
 }

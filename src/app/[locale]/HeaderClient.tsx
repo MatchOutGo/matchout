@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useTransition } from 'react'
 import { useRouter, usePathname, Link } from '@/i18n/routing'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/utils/supabase/client'
@@ -28,6 +28,7 @@ export default function HeaderClient({
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('Nav')
+  const [isPending, startTransition] = useTransition() // <-- ДОБАВЛЕНО
   
   const supabase = useMemo(() => createClient(), [])
 
@@ -44,9 +45,12 @@ export default function HeaderClient({
     return () => { supabase.removeChannel(channel) }
   }, [user?.id, supabase, router])
 
+  // ОБЕРНУТО В startTransition
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextLocale = e.target.value;
-    router.replace(pathname, { locale: nextLocale });
+    startTransition(() => {
+      router.replace(pathname, { locale: nextLocale });
+    });
   }
 
   const handleLogout = async () => {
@@ -87,12 +91,12 @@ export default function HeaderClient({
             )}
           </Link>
 
-          {/* ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (ВЫПАДАЮЩИЙ СПИСОК) */}
           <div className="relative">
             <select 
               value={locale} 
               onChange={handleLanguageChange}
-              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors"
+              disabled={isPending}
+              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors disabled:opacity-50"
             >
               <option value="pl">PL</option>
               <option value="en">EN</option>
@@ -124,12 +128,12 @@ export default function HeaderClient({
         </>
       ) : (
         <>
-          {/* ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ ДЛЯ ГОСТЕЙ */}
           <div className="relative">
             <select 
               value={locale} 
               onChange={handleLanguageChange}
-              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors"
+              disabled={isPending}
+              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors disabled:opacity-50"
             >
               <option value="pl">PL</option>
               <option value="en">EN</option>
