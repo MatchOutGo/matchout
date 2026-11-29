@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       url: 'https://www.snowandgo.pl',
       siteName: 'Snow&Go',
       images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Snow&Go Logo' }],
-      locale: locale === 'pl' ? 'pl_PL' : 'en_US',
+      locale: locale === 'pl' ? 'pl_PL' : locale === 'uk' ? 'uk_UA' : 'en_US',
       type: 'website',
     },
     twitter: {
@@ -67,6 +67,10 @@ async function Header() {
     notifCount = nCount || 0;
   }
 
+  // ЧИТАЕМ ФЛАГ ИЗ БАЗЫ
+  const { data: featureFlags } = await supabase.from('dictionaries').select('*').eq('category', 'feature_flag');
+  const showLanguageSwitcher = featureFlags?.find(f => f.value === 'show_language_switcher')?.is_active ?? true;
+
   const isProfileIncomplete = !!(user && (!profile?.first_name || profile?.phone === 'BRAK' || !profile?.phone));
 
   return (
@@ -83,6 +87,7 @@ async function Header() {
             unreadCount={unreadCount}
             notifCount={notifCount}
             isProfileIncomplete={isProfileIncomplete}
+            showLanguageSwitcher={showLanguageSwitcher} // <-- ПЕРЕДАЕМ ФЛАГ
           />
         </div>
       </header>
@@ -129,7 +134,7 @@ export default async function LocaleLayout({
             <p>© 2026 Snow&Go. {t('rights')}</p>
           </div>
 
-          {/* СОЦСЕТИ (ВСТРОЕННЫЕ SVG) */}
+          {/* СОЦСЕТИ (ТВОИ ИЗМЕНЕНИЯ СОХРАНЕНЫ) */}
           <div className="flex items-center gap-4">
             <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#0066cc] transition-colors">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">

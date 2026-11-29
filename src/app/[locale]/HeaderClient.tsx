@@ -16,19 +16,20 @@ type Profile = {
 }
 
 export default function HeaderClient({ 
-  user, profile, unreadCount, notifCount, isProfileIncomplete 
+  user, profile, unreadCount, notifCount, isProfileIncomplete, showLanguageSwitcher = true
 }: { 
   user: User | null, 
   profile: Profile | null, 
   unreadCount: number, 
   notifCount: number,
-  isProfileIncomplete: boolean 
+  isProfileIncomplete: boolean,
+  showLanguageSwitcher?: boolean
 }) {
   const router = useRouter()
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('Nav')
-  const [isPending, startTransition] = useTransition() // <-- ДОБАВЛЕНО
+  const [isPending, startTransition] = useTransition()
   
   const supabase = useMemo(() => createClient(), [])
 
@@ -45,7 +46,6 @@ export default function HeaderClient({
     return () => { supabase.removeChannel(channel) }
   }, [user?.id, supabase, router])
 
-  // ОБЕРНУТО В startTransition
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextLocale = e.target.value;
     startTransition(() => {
@@ -91,19 +91,21 @@ export default function HeaderClient({
             )}
           </Link>
 
-          <div className="relative">
-            <select 
-              value={locale} 
-              onChange={handleLanguageChange}
-              disabled={isPending}
-              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors disabled:opacity-50"
-            >
-              <option value="pl">PL</option>
-              <option value="en">EN</option>
-              <option value="uk">UA</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          {showLanguageSwitcher && (
+            <div className="relative">
+              <select 
+                value={locale} 
+                onChange={handleLanguageChange}
+                disabled={isPending}
+                className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors disabled:opacity-50"
+              >
+                <option value="pl">PL</option>
+                <option value="en">EN</option>
+                <option value="uk">UA</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          )}
 
           <Link href="/profile" className="flex items-center gap-2 hover:opacity-70 transition-opacity">
             <span className="text-[14px] font-medium text-gray-900 hidden sm:block">
@@ -128,19 +130,21 @@ export default function HeaderClient({
         </>
       ) : (
         <>
-          <div className="relative">
-            <select 
-              value={locale} 
-              onChange={handleLanguageChange}
-              disabled={isPending}
-              className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors disabled:opacity-50"
-            >
-              <option value="pl">PL</option>
-              <option value="en">EN</option>
-              <option value="uk">UA</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          {showLanguageSwitcher && (
+            <div className="relative">
+              <select 
+                value={locale} 
+                onChange={handleLanguageChange}
+                disabled={isPending}
+                className="appearance-none text-[13px] font-bold text-gray-500 hover:text-gray-900 uppercase border border-gray-200 pl-2.5 pr-7 py-1 rounded-md bg-white shadow-sm cursor-pointer outline-none transition-colors disabled:opacity-50"
+              >
+                <option value="pl">PL</option>
+                <option value="en">EN</option>
+                <option value="uk">UA</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          )}
 
           <Link 
             href="/login" 
