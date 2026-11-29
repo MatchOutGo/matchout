@@ -5,7 +5,7 @@ import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import Link from 'next/link';
-import { LayoutDashboard, Users, FileText, AlertTriangle, Settings2, ShieldBan } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, AlertTriangle, Settings2 } from 'lucide-react';
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   await connection();
@@ -26,7 +26,6 @@ async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col md:flex-row gap-8">
-      {/* Боковое меню */}
       <aside className="w-full md:w-64 shrink-0">
         <nav className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-1 sticky top-24">
           <Link href="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-50 text-gray-700 font-medium transition-colors">
@@ -47,7 +46,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
       </aside>
 
-      {/* Основной контент */}
       <main className="flex-1 min-w-0">
         <Suspense fallback={<div className="text-center py-20 text-gray-500">Sprawdzanie uprawnień...</div>}>
           <AdminAuthGuard>

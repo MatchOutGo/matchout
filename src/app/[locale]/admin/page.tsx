@@ -9,7 +9,6 @@ async function DashboardStats() {
   await connection();
   const supabase = await createClient();
 
-  // Получаем статистику параллельно
   const [
     { count: usersCount },
     { count: listingsCount },
@@ -54,7 +53,6 @@ export default function AdminDashboardPage() {
         <p className="text-gray-500 mt-1">Przegląd statystyk serwisu Snow&Go.</p>
       </div>
 
-      {/* ОБОРАЧИВАЕМ В SUSPENSE, ЧТОБЫ NEXT.JS НЕ РУГАЛСЯ */}
       <Suspense fallback={
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map(i => (

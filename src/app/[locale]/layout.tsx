@@ -20,22 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL('https://www.snowandgo.pl'), 
     title: t('title'),
     description: t('description'),
-    alternates: {
-      canonical: '/',
-    },
+    alternates: { canonical: '/' },
     openGraph: {
       title: t('title'),
       description: t('description'),
       url: 'https://www.snowandgo.pl',
       siteName: 'Snow&Go',
-      images: [
-        {
-          url: '/og-image.jpg', 
-          width: 1200,
-          height: 630,
-          alt: 'Snow&Go Logo',
-        },
-      ],
+      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Snow&Go Logo' }],
       locale: locale === 'pl' ? 'pl_PL' : locale === 'uk' ? 'uk_UA' : 'en_US',
       type: 'website',
     },
@@ -114,7 +105,6 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  // Эта строчка сообщает Next.js, какой сейчас язык, без ошибок сборки
   setRequestLocale(locale);
 
   const messages = await getMessages();
@@ -132,7 +122,6 @@ export default async function LocaleLayout({
 
       <footer className="border-t border-gray-200/50 bg-white mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row justify-between items-center gap-8 text-sm text-gray-500">
-          
           <div className="flex flex-col items-center md:items-start gap-2">
             <p className="font-semibold text-gray-900 text-lg">Snow&Go</p>
             <p>© 2026 Snow&Go. {t('rights')}</p>
@@ -153,7 +142,6 @@ export default async function LocaleLayout({
               {t('cookieSettings')}
             </button>
           </div>
-          
         </div>
       </footer>
     </NextIntlClientProvider>
