@@ -7,8 +7,10 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true, // Оставляем, это спасет Vercel
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // ❌ ОТКЛЮЧАЕМ ЭКСПЕРИМЕНТАЛЬНЫЕ ФИЧИ, ИЗ-ЗА КОТОРЫХ ПАДАЕТ СБОРКА
+  // cacheComponents: true,
+  // partialPrefetching: true,
+  
   turbopack: {
     rules: {
       "*.css": {
@@ -17,12 +19,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
-    env: {
+  env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   },
 };
 
 export default withNextIntl(nextConfig);
-
- 
