@@ -63,7 +63,14 @@
     "descriptionError": "Opis nie może zawierać linków (adresów stron internetowych).",
     "submit": "Opublikuj ogłoszenie",
     "submitEdit": "Zapisz zmiany",
-    "submitting": "Przetwarzanie..."
+    "submitting": "Przetwarzanie...", 
+"uploading": "Przesyłanie zdjęcia...",
+"addOwnPhoto": "Dodaj własne zdjęcie",
+"photoLimits": "JPG, PNG, WEBP (maks. 5 MB)",
+"selectFile": "Wybierz plik",
+"orSelectFromReady": "Lub wybierz z gotowych",
+"fillAllFields": "Proszę wypełnić wszystkie wymagane pola.",
+"fileTooLarge": "Plik jest za duży. Maksymalny rozmiar to 5 MB."
   },
     "ListingDetails": {
     "backToList": "Wróć do ogłoszeń",

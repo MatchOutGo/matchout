@@ -38,16 +38,22 @@ type InitialListingData = {
   cover_image?: string
 }
 
-// ИСКЛЮЧАЕМ КАРТИНКИ БЕГОВЫХ ЛЫЖ (предположим, это 3 и 7 по счету)
-// Если у тебя другие номера, просто поменяй цифры в includes
+// Исключаем картинки беговых лыж (3 и 7)
 const AVAILABLE_IMAGES = Array.from({ length: 14 }, (_, i) => `/images/activities/${i + 1}.jpg`)
   .filter((_, index) => ![2, 6].includes(index));
 
+// УБРАЛИ 'bez_znaczenia' ОТСЮДА
+const TRIP_TYPE_OPTIONS = [
+  { value: 'bus', label: 'Bus' },
+  { value: 'osobowy', label: 'Osobowy' },
+] as const
+
+// ПО УМОЛЧАНИЮ ТЕПЕРЬ 'bus'
 const normalizeTripType = (value?: string) => {
-  if (value === 'bus' || value === 'osobowy' || value === 'bez_znaczenia') return value
+  if (value === 'bus' || value === 'osobowy') return value
   if (value === 'Bus') return 'bus'
   if (value === 'Osobowy' || value === 'car_shared' || value === 'car') return 'osobowy'
-  return 'bez_znaczenia'
+  return 'bus' 
 }
 
 function SubmitButton({ isEdit }: { isEdit: boolean }) {
@@ -82,6 +88,7 @@ export default function CreateListingForm({
 
   const [dateStart, setDateStart] = useState(initialData?.date_start ? initialData.date_start.split('T')[0] : '')
   const [dateEnd, setDateEnd] = useState(initialData?.date_end ? initialData.date_end.split('T')[0] : '')
+  
   const [tripType, setTripType] = useState(normalizeTripType(initialData?.trip_type))
   
   const [selectedPriceTypes, setSelectedPriceTypes] = useState<string[]>(
@@ -193,6 +200,12 @@ export default function CreateListingForm({
     if (!originCity.trim()) newErrors.originCity = true;
     if (!description.trim()) newErrors.description = true;
     
+    // ПРОВЕРКА ЗАЛОГА: Если галочка стоит, сумма обязательна
+    if (prepaymentRequired && !selectedPriceTypes.includes('shared') && (!prepaymentAmount || Number(prepaymentAmount) <= 0)) {
+      newErrors.prepaymentAmount = true;
+      hasError = true;
+    }
+
     if (selectedPriceTypes.length === 0) {
       setPriceError(true);
       hasError = true;
@@ -225,7 +238,7 @@ export default function CreateListingForm({
   };
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form action={formAction} onSubmit={handleSubmit} noValidate className="space-y-6 w-full">
       {listingId && <input type="hidden" name="listingId" value={listingId} />}
       <input type="hidden" name="type" value="offer" />
       <input type="hidden" name="costs" value="[]" />
@@ -260,9 +273,8 @@ export default function CreateListingForm({
 
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-2">{t('tripType')} <span className="text-red-500">*</span></label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#f5f5f7] p-4 rounded-2xl">
-            {/* ИЗМЕНЕН ПОРЯДОК: Bez znaczenia первый */}
-            {[{ value: 'bez_znaczenia', label: t('any') }, { value: 'osobowy', label: t('car') }, { value: 'bus', label: t('bus') }].map((type) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#f5f5f7] p-4 rounded-2xl">
+            {TRIP_TYPE_OPTIONS.map((type) => (
               <label key={type.value} className="flex items-center gap-3 cursor-pointer">
                 <input type="radio" name="trip_type" value={type.value} checked={tripType === type.value} onChange={(e) => setTripType(e.target.value)} className="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc]" />
                 <span className="text-sm font-medium text-gray-700">{type.label}</span>
@@ -379,7 +391,6 @@ export default function CreateListingForm({
         <h2 className={titleClass}>{t('costs')} <span className="text-red-500">*</span></h2>
         <div>
           <div className={`space-y-3 p-2 rounded-2xl border-2 transition-colors ${priceError ? 'border-red-200 bg-red-50' : 'border-transparent'}`}>
-            {/* ИСПОЛЬЗУЕМ ПЕРЕВОДЫ ДЛЯ КОШТОВ */}
             {[{ value: 'shared', label: t('sharedCosts') }, { value: 'fixed_no_meals', label: t('fixedNoMeals') }, { value: 'fixed_with_meals', label: t('fixedWithMeals') }].map((type) => (
               <div key={type.value} className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3 rounded-xl transition-colors ${selectedPriceTypes.includes(type.value) ? 'bg-[#f5f5f7] border border-gray-200' : 'bg-white border border-gray-100 hover:bg-gray-50'}`}>
                 <label className="flex items-center gap-3 cursor-pointer">
@@ -411,13 +422,27 @@ export default function CreateListingForm({
           </div>
         )}
 
+        {/* БЛОК ЗАЛОГА: ВАЛИДАЦИЯ ПОЛЯ СУММЫ */}
         {!selectedPriceTypes.includes('shared') && (
           <div className="bg-[#f5f5f7] p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-4">
             <label className="flex items-center gap-3 cursor-pointer">
               <input type="checkbox" checked={prepaymentRequired} onChange={(e) => setPrepaymentRequired(e.target.checked)} className="w-5 h-5 rounded text-[#0066cc]" />
               <span className="font-medium text-gray-900">{t('deposit')}</span>
             </label>
-            {prepaymentRequired && <div className="flex items-center gap-2"><input name="prepayment_amount" type="number" min="0" required value={prepaymentAmount} onChange={(e) => setPrepaymentAmount(e.target.value)} placeholder={t('depositAmount')} className={getInputClass('prepaymentAmount', 'w-32 bg-white')} /><span className="text-gray-500">zł</span></div>}
+            {prepaymentRequired && (
+              <div className="flex items-center gap-2">
+                <input 
+                  name="prepayment_amount" 
+                  type="number" 
+                  min="0" 
+                  value={prepaymentAmount} 
+                  onChange={(e) => { setPrepaymentAmount(e.target.value); setFormErrors(prev => ({...prev, prepaymentAmount: false})) }} 
+                  placeholder={t('depositAmount')} 
+                  className={getInputClass('prepaymentAmount', 'w-32 bg-white')} 
+                />
+                <span className="text-gray-500">zł</span>
+              </div>
+            )}
           </div>
         )}
 

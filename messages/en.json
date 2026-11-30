@@ -63,7 +63,14 @@
     "descriptionError": "Description cannot contain links (website addresses).",
     "submit": "Publish listing",
     "submitEdit": "Save changes",
-    "submitting": "Processing..."
+    "submitting": "Processing...", 
+"uploading": "Uploading photo...",
+"addOwnPhoto": "Add your own photo",
+"photoLimits": "JPG, PNG, WEBP (max 5 MB)",
+"selectFile": "Select file",
+"orSelectFromReady": "Or choose from ready-made",
+"fillAllFields": "Please fill in all required fields.",
+"fileTooLarge": "The file is too large. Maximum size is 5 MB."
   },
     "ListingDetails": {
     "backToList": "Back to listings",
