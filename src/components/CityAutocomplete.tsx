@@ -37,7 +37,6 @@ export default function CityAutocomplete({
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  // Нормализация (убираем польские хвостики для поиска)
   const normalize = (text: string) => 
     text.toLowerCase()
         .replace(/ż/g, 'z')
@@ -57,7 +56,6 @@ export default function CityAutocomplete({
         .sort((a, b) => {
           const aStarts = normalize(a.label_pl).startsWith(searchLower);
           const bStarts = normalize(b.label_pl).startsWith(searchLower);
-          // Сначала те, которые НАЧИНАЮТСЯ с этих букв
           if (aStarts && !bStarts) return -1;
           if (!aStarts && bStarts) return 1;
           return a.label_pl.localeCompare(b.label_pl);
@@ -74,7 +72,7 @@ export default function CityAutocomplete({
   const inputClass = "w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] text-gray-900 placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#0066cc]/50 transition-all outline-none"
 
   return (
-    <div className="relative" ref={wrapperRef}>
+    <div className="relative w-full" ref={wrapperRef}> {/* <-- ДОБАВИЛИ w-full */}
       <input
         type="text"
         value={searchTerm}

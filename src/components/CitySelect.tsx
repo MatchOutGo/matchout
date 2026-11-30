@@ -22,7 +22,6 @@ export default function CitySelect({
   const [isOpen, setIsOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
 
-  // Закрываем при клике вне компонента
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
@@ -36,7 +35,7 @@ export default function CitySelect({
   const selectedOption = options.find(o => o.value === value)
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div ref={wrapperRef} className="relative w-full"> {/* <-- ДОБАВИЛИ w-full */}
       <button
         type="button"
         disabled={disabled}

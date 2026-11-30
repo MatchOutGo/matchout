@@ -5,7 +5,7 @@ import { useRouter } from '@/i18n/routing'
 import { Search, RotateCcw, MountainSnow, MapPin, Car } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import CityAutocomplete from '@/components/CityAutocomplete'
-import CitySelect from '@/components/CitySelect' // <-- ИМПОРТИРУЕМ ТОТ САМЫЙ КОМПОНЕНТ
+import CitySelect from '@/components/CitySelect'
 
 type DictItem = { value: string; label_pl: string; parent_value?: string; is_resort?: boolean }
 
@@ -168,18 +168,13 @@ export default function SearchFilters({
               className={inputClass}
             >
               <option value="">{t('all')}</option>
-              {/* Добавляем [...countries] и .sort() */}
-{[...countries]
-  .sort((a, b) => a.label_pl.localeCompare(b.label_pl))
-  .map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)
-}
+              {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
             </select>
           </div>
           <div>
             <label className={labelClass}>
               <MountainSnow className="w-3.5 h-3.5 text-[#0066cc]" /> {t('city')} (Ośrodek)
             </label>
-            {/* ИСПОЛЬЗУЕМ КАСТОМНЫЙ СЕЛЕКТ КАК НА СТРАНИЦЕ СОЗДАНИЯ */}
             <CitySelect 
               value={form.destCity}
               onChange={(val) => setForm({...form, destCity: val})}
