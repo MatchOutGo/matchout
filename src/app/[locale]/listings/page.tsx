@@ -84,7 +84,7 @@ async function ListingsList({ searchParams, locale, activities }: { searchParams
       <div className="text-center py-24 bg-white rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] h-full flex flex-col justify-center items-center mt-6">
         <p className="text-gray-500 text-lg mb-6">Brak ogłoszeń dla wybranych filtrów.</p>
         <Link href="/listings" locale={locale} className="text-[#0066cc] font-medium hover:underline bg-indigo-50 px-4 py-2 rounded-xl">
-          Pokaż wszystkie
+          Zobacz wszystkie oferty
         </Link>
       </div>
     );

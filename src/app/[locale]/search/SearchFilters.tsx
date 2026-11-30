@@ -31,7 +31,7 @@ export default function SearchFilters({
     pickupCity: '',
     dateStart: '', 
     dateEnd: '', 
-    transport: 'bez_znaczenia', 
+    transport: '', // <-- По умолчанию пусто
     priceTypes: [] as string[]
   })
 
@@ -61,7 +61,8 @@ export default function SearchFilters({
     if (form.dateStart) params.append('dateStart', form.dateStart)
     if (form.dateEnd) params.append('dateEnd', form.dateEnd)
     
-    if (form.transport && form.transport !== 'bez_znaczenia') params.append('transport', form.transport)
+    // Если транспорт выбран, добавляем
+    if (form.transport) params.append('transport', form.transport)
     if (form.priceTypes.length > 0) params.append('priceType', form.priceTypes.join(','))
     
     if (form.destCountry) params.append('countries', form.destCountry)
@@ -76,7 +77,7 @@ export default function SearchFilters({
   const handleReset = () => {
     setForm({ 
       activity: 'narty', destCountry: '', destCity: '', originCity: '', pickupCity: '', 
-      dateStart: '', dateEnd: '', transport: 'bez_znaczenia', priceTypes: [] 
+      dateStart: '', dateEnd: '', transport: '', priceTypes: [] 
     })
     router.push('/listings') 
   }
@@ -86,8 +87,8 @@ export default function SearchFilters({
   const cardClass = "bg-white p-6 md:p-8 rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-6"
   const titleClass = "text-xl font-semibold tracking-tight border-b border-gray-100 pb-4"
 
+  // УБРАЛИ 'bez_znaczenia'
   const transportOptions = [
-    { value: 'bez_znaczenia', label: t('any') },
     { value: 'osobowy', label: t('car') },
     { value: 'bus', label: t('bus') },
   ]
@@ -142,7 +143,7 @@ export default function SearchFilters({
       </div>
 
       <div className={cardClass}>
-        <h2 className={titleClass}>Dokąd (Chciałbym pojechać)</h2>
+        <h2 className={titleClass}>Dokąd chcę pojechać</h2>
         
         <div className="flex items-center gap-3 bg-[#f5f5f7] p-4 rounded-xl mb-4">
           <input 
@@ -156,18 +157,17 @@ export default function SearchFilters({
             }}
             className="w-5 h-5 rounded text-[#0066cc] focus:ring-[#0066cc]"
           />
-          {/* ИСПРАВЛЕНО ЗДЕСЬ */}
           <label htmlFor="destAny" className="font-medium text-gray-900 cursor-pointer">{t('any')}</label>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>{t('country')}</label>
+            {/* УБРАЛИ disabled, чтобы можно было кликнуть и выбрать */}
             <select 
               value={form.destCountry} 
               onChange={(e) => setForm({...form, destCountry: e.target.value, destCity: ''})} 
-              disabled={!form.destCountry && !form.destCity}
-              className={`${inputClass} ${!form.destCountry && !form.destCity ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={inputClass}
             >
               <option value="">{t('all')}</option>
               {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
@@ -180,8 +180,8 @@ export default function SearchFilters({
             <select 
               value={form.destCity} 
               onChange={(e) => setForm({...form, destCity: e.target.value})} 
-              disabled={!form.destCountry || (!form.destCountry && !form.destCity)} 
-              className={`${inputClass} ${!form.destCountry || (!form.destCountry && !form.destCity) ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
+              disabled={!form.destCountry} // Блокируем только если страна не выбрана
+              className={`${inputClass} ${!form.destCountry ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
             >
               <option value="">{t('all')}</option>
               {availableDestCities.map(c => (
@@ -195,7 +195,7 @@ export default function SearchFilters({
       </div>
 
       <div className={cardClass}>
-        <h2 className={titleClass}>Skąd (Chciałbym wyjechać)</h2>
+        <h2 className={titleClass}>Skąd chcę wyjechać</h2>
         
         <div>
           <label className={labelClass}>

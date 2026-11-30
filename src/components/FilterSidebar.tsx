@@ -135,7 +135,6 @@ export default function FilterSidebar({
 
           <div className={cardClass}>
             <h3 className={titleClass}>{t('destination')}</h3>
-            {/* ИЗМЕНИЛИ СЕТКУ НА ВЕРТИКАЛЬНЫЙ СПИСОК */}
             <div className="flex flex-col gap-3">
               <div>
                 <label className={labelClass}>{t('country')}</label>
@@ -177,12 +176,13 @@ export default function FilterSidebar({
           <div className={cardClass}>
             <h3 className={titleClass}>{t('transportPrefs')}</h3>
             <div className="space-y-2 pb-2">
+              {/* УБРАЛИ 'Any' */}
               {[
                 { val: 'osobowy', label: t('car') }, 
-                { val: 'bus', label: t('bus') }, 
-                { val: '', label: t('any') }
+                { val: 'bus', label: t('bus') }
               ].map(opt => {
-                const isChecked = params.transport === opt.val || (!params.transport && opt.val === '')
+                // Если параметра нет, ничего не выбрано
+                const isChecked = params.transport === opt.val
                 
                 return (
                   <label key={opt.val} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">

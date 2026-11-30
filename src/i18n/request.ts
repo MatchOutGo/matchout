@@ -5,7 +5,8 @@ export default getRequestConfig(async ({requestLocale}) => {
   let locale = await requestLocale;
  
   // Если локаль не поддерживается, ставим польский по умолчанию
-  if (!locale || !['pl', 'en'].includes(locale)) {
+  // ИСПРАВЛЕНО: добавили 'uk' в массив
+  if (!locale || !['pl', 'en', 'uk'].includes(locale)) {
     locale = 'pl';
   }
  
