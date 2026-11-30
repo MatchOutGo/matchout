@@ -38,7 +38,10 @@ type InitialListingData = {
   cover_image?: string
 }
 
-const AVAILABLE_IMAGES = Array.from({ length: 14 }, (_, i) => `/images/activities/${i + 1}.jpg`);
+// ИСКЛЮЧАЕМ КАРТИНКИ БЕГОВЫХ ЛЫЖ (предположим, это 3 и 7 по счету)
+// Если у тебя другие номера, просто поменяй цифры в includes
+const AVAILABLE_IMAGES = Array.from({ length: 14 }, (_, i) => `/images/activities/${i + 1}.jpg`)
+  .filter((_, index) => ![2, 6].includes(index));
 
 const normalizeTripType = (value?: string) => {
   if (value === 'bus' || value === 'osobowy' || value === 'bez_znaczenia') return value
@@ -145,7 +148,7 @@ export default function CreateListingForm({
     if (!file) return
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Plik jest za duży. Maksymalny rozmiar to 5 MB.")
+      alert(t('fileTooLarge'))
       return
     }
 
@@ -256,9 +259,10 @@ export default function CreateListingForm({
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Transport <span className="text-red-500">*</span></label>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">{t('tripType')} <span className="text-red-500">*</span></label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-[#f5f5f7] p-4 rounded-2xl">
-            {[{ value: 'bus', label: t('bus') }, { value: 'osobowy', label: t('car') }, { value: 'bez_znaczenia', label: t('any') }].map((type) => (
+            {/* ИЗМЕНЕН ПОРЯДОК: Bez znaczenia первый */}
+            {[{ value: 'bez_znaczenia', label: t('any') }, { value: 'osobowy', label: t('car') }, { value: 'bus', label: t('bus') }].map((type) => (
               <label key={type.value} className="flex items-center gap-3 cursor-pointer">
                 <input type="radio" name="trip_type" value={type.value} checked={tripType === type.value} onChange={(e) => setTripType(e.target.value)} className="w-4 h-4 text-[#0066cc] focus:ring-[#0066cc]" />
                 <span className="text-sm font-medium text-gray-700">{type.label}</span>
@@ -269,7 +273,7 @@ export default function CreateListingForm({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-gray-100">
           <div>
-            <label className={labelClass}>Data wyjazdu <span className="text-red-500">*</span></label>
+            <label className={labelClass}>{t('dateStart')} <span className="text-red-500">*</span></label>
             <input 
               name="date_start" 
               type="date" 
@@ -280,7 +284,7 @@ export default function CreateListingForm({
             />
           </div>
           <div>
-            <label className={labelClass}>Data powrotu <span className="text-red-500">*</span></label>
+            <label className={labelClass}>{t('dateEnd')} <span className="text-red-500">*</span></label>
             <input 
               name="date_end" 
               type="date" 
@@ -292,7 +296,7 @@ export default function CreateListingForm({
             />
           </div>
           <div>
-            <label className={labelClass}>Liczba dni na nartach <span className="text-red-500">*</span></label>
+            <label className={labelClass}>{t('skiDays')} <span className="text-red-500">*</span></label>
             <input name="ski_days" type="number" min="1" max="30" value={skiDays} onChange={(e) => setSkiDays(Number(e.target.value))} className={getInputClass('skiDays')} />
           </div>
         </div>
@@ -309,11 +313,10 @@ export default function CreateListingForm({
               className={getInputClass('destCountry')}
             >
               <option value="">{t('selectCountry')}</option>
-             {/* Добавляем [...countries] и .sort() */}
-{[...countries]
-  .sort((a, b) => a.label_pl.localeCompare(b.label_pl))
-  .map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)
-}
+              {[...countries]
+                .sort((a, b) => a.label_pl.localeCompare(b.label_pl))
+                .map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)
+              }
             </select>
           </div>
           <div>
@@ -376,7 +379,8 @@ export default function CreateListingForm({
         <h2 className={titleClass}>{t('costs')} <span className="text-red-500">*</span></h2>
         <div>
           <div className={`space-y-3 p-2 rounded-2xl border-2 transition-colors ${priceError ? 'border-red-200 bg-red-50' : 'border-transparent'}`}>
-            {[{ value: 'shared', label: t('sharedCosts') }, { value: 'fixed_no_meals', label: "Koszty ustalone na osobę bez wyżywienia" }, { value: 'fixed_with_meals', label: "Koszty ustalone na osobę z wyżywieniem" }].map((type) => (
+            {/* ИСПОЛЬЗУЕМ ПЕРЕВОДЫ ДЛЯ КОШТОВ */}
+            {[{ value: 'shared', label: t('sharedCosts') }, { value: 'fixed_no_meals', label: t('fixedNoMeals') }, { value: 'fixed_with_meals', label: t('fixedWithMeals') }].map((type) => (
               <div key={type.value} className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3 rounded-xl transition-colors ${selectedPriceTypes.includes(type.value) ? 'bg-[#f5f5f7] border border-gray-200' : 'bg-white border border-gray-100 hover:bg-gray-50'}`}>
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input type="checkbox" checked={selectedPriceTypes.includes(type.value)} onChange={() => togglePriceType(type.value)} className="w-5 h-5 rounded text-[#0066cc] focus:ring-[#0066cc]" />
@@ -384,20 +388,20 @@ export default function CreateListingForm({
                 </label>
                 {type.value === 'fixed_no_meals' && selectedPriceTypes.includes('fixed_no_meals') && (
                   <div className="flex items-center gap-2 animate-in fade-in w-full sm:w-auto">
-                    <input name="fixed_price_no_meals" type="number" min="0" required value={priceNoMeals} onChange={(e) => setPriceNoMeals(e.target.value)} placeholder="Kwota" className={getInputClass('priceNoMeals', 'bg-white sm:w-32')} />
+                    <input name="fixed_price_no_meals" type="number" min="0" required value={priceNoMeals} onChange={(e) => setPriceNoMeals(e.target.value)} placeholder={t('amount')} className={getInputClass('priceNoMeals', 'bg-white sm:w-32')} />
                     <span className="text-gray-500 text-sm font-medium">zł</span>
                   </div>
                 )}
                 {type.value === 'fixed_with_meals' && selectedPriceTypes.includes('fixed_with_meals') && (
                   <div className="flex items-center gap-2 animate-in fade-in w-full sm:w-auto">
-                    <input name="fixed_price_with_meals" type="number" min="0" required value={priceWithMeals} onChange={(e) => setPriceWithMeals(e.target.value)} placeholder="Kwota" className={getInputClass('priceWithMeals', 'bg-white sm:w-32')} />
+                    <input name="fixed_price_with_meals" type="number" min="0" required value={priceWithMeals} onChange={(e) => setPriceWithMeals(e.target.value)} placeholder={t('amount')} className={getInputClass('priceWithMeals', 'bg-white sm:w-32')} />
                     <span className="text-gray-500 text-sm font-medium">zł</span>
                   </div>
                 )}
               </div>
             ))}
           </div>
-          {priceError && <p className="text-red-500 text-sm mt-3 font-medium flex items-center gap-1"><AlertCircle className="w-4 h-4"/> Wybierz co najmniej jeden typ kosztów.</p>}
+          {priceError && <p className="text-red-500 text-sm mt-3 font-medium flex items-center gap-1"><AlertCircle className="w-4 h-4"/> {t('selectCostError')}</p>}
         </div>
 
         {(showGender || showChildren) && (
@@ -407,21 +411,20 @@ export default function CreateListingForm({
           </div>
         )}
 
-        {/* БЛОК ЗАЛИЧКИ - СКРЫВАЕМ ЕСЛИ ВЫБРАНЫ ДЕЛИМЫЕ РАСХОДЫ */}
         {!selectedPriceTypes.includes('shared') && (
           <div className="bg-[#f5f5f7] p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-4">
             <label className="flex items-center gap-3 cursor-pointer">
               <input type="checkbox" checked={prepaymentRequired} onChange={(e) => setPrepaymentRequired(e.target.checked)} className="w-5 h-5 rounded text-[#0066cc]" />
               <span className="font-medium text-gray-900">{t('deposit')}</span>
             </label>
-            {prepaymentRequired && <div className="flex items-center gap-2"><input name="prepayment_amount" type="number" min="0" required value={prepaymentAmount} onChange={(e) => setPrepaymentAmount(e.target.value)} placeholder="Kwota" className={getInputClass('prepaymentAmount', 'w-32 bg-white')} /><span className="text-gray-500">zł</span></div>}
+            {prepaymentRequired && <div className="flex items-center gap-2"><input name="prepayment_amount" type="number" min="0" required value={prepaymentAmount} onChange={(e) => setPrepaymentAmount(e.target.value)} placeholder={t('depositAmount')} className={getInputClass('prepaymentAmount', 'w-32 bg-white')} /><span className="text-gray-500">zł</span></div>}
           </div>
         )}
 
         <div className="bg-orange-50 p-5 rounded-2xl border border-orange-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4">
           <div>
             <p className="font-semibold text-orange-900 flex items-center gap-2"><Flame className="w-5 h-5 text-orange-500" /> {t('lastMinute')}</p>
-            <p className="text-sm text-orange-700/80 mt-1">Dotyczy wyjazdów które rozpoczynają się za 4 dni lub mniej.</p>
+            <p className="text-sm text-orange-700/80 mt-1">{t('lastMinuteDesc')}</p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" checked={isSpecial} onChange={(e) => setIsSpecial(e.target.checked)} className="sr-only peer" />
@@ -439,15 +442,15 @@ export default function CreateListingForm({
           {isUploading ? (
             <div className="flex flex-col items-center text-[#0066cc]">
               <Loader2 className="w-8 h-8 animate-spin mb-2" />
-              <p className="text-sm font-medium">Przesyłanie zdjęcia...</p>
+              <p className="text-sm font-medium">{t('uploading')}</p>
             </div>
           ) : (
             <>
               <Upload className="w-8 h-8 text-gray-400 mb-2" />
-              <p className="text-sm font-semibold text-gray-700 mb-1">Dodaj własne zdjęcie</p>
-              <p className="text-xs text-gray-500 mb-4">JPG, PNG, WEBP (maks. 5 MB)</p>
+              <p className="text-sm font-semibold text-gray-700 mb-1">{t('addOwnPhoto')}</p>
+              <p className="text-xs text-gray-500 mb-4">{t('photoLimits')}</p>
               <button type="button" onClick={() => fileInputRef.current?.click()} className="bg-[#0066cc] text-white px-6 py-2 rounded-full text-sm font-medium hover:bg-[#004c99] transition-colors">
-                Wybierz plik
+                {t('selectFile')}
               </button>
             </>
           )}
@@ -455,7 +458,7 @@ export default function CreateListingForm({
 
         <div className="relative flex items-center py-4">
           <div className="flex-grow border-t border-gray-200"></div>
-          <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase">Lub wybierz z gotowych</span>
+          <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase">{t('orSelectFromReady')}</span>
           <div className="flex-grow border-t border-gray-200"></div>
         </div>
 
@@ -476,21 +479,21 @@ export default function CreateListingForm({
 
       <div className={cardClass}>
         <div>
-          <label className={labelClass}>Opis oferty <span className="text-red-500">*</span></label>
+          <label className={labelClass}>{t('description')} <span className="text-red-500">*</span></label>
           <textarea 
             name="description" 
             rows={4} 
             value={description} 
             onChange={(e) => { setDescription(e.target.value); setFormErrors(prev => ({...prev, description: false})); setDescriptionError(false); }} 
-            placeholder="Opisz plan wyjazdu, atmosferę, co jest w cenie..." 
+            placeholder={t('descriptionPlaceholder')}
             className={`${getInputClass('description')} ${descriptionError ? 'ring-2 ring-red-500 border-red-500' : ''}`} 
           />
           
-          <p className="text-xs text-gray-500 mt-2 font-medium">Im dokładniej teraz opiszesz swoją ofertę, tym mniej odpowiedzi będziesz musiał udzielać potem.</p>
+          <p className="text-xs text-gray-500 mt-2 font-medium">{t('descriptionWarning')}</p>
           
           {descriptionError && (
             <p className="text-red-500 text-sm mt-2 font-medium flex items-center gap-1">
-              <AlertCircle className="w-4 h-4"/> Opis nie może zawierać linków (adresów stron internetowych).
+              <AlertCircle className="w-4 h-4"/> {t('descriptionError')}
             </p>
           )}
         </div>
@@ -498,7 +501,7 @@ export default function CreateListingForm({
 
       {Object.keys(formErrors).length > 0 && (
         <div className="p-4 bg-red-50 text-red-600 rounded-2xl border border-red-100 flex items-center gap-2 font-medium">
-          <AlertCircle className="w-5 h-5" /> Proszę wypełnić wszystkie wymagane pola.
+          <AlertCircle className="w-5 h-5" /> {t('fillAllFields')}
         </div>
       )}
 

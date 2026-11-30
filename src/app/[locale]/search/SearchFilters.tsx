@@ -84,7 +84,6 @@ export default function SearchFilters({
 
   const inputClass = "w-full bg-[#f5f5f7] border-none rounded-xl p-3 outline-none focus:ring-2 focus:ring-[#0066cc]/50 text-[15px]"
   const labelClass = "flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2"
-  // ДОБАВИЛИ w-full В КАРТОЧКИ
   const cardClass = "w-full bg-white p-6 md:p-8 rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-6"
   const titleClass = "text-xl font-semibold tracking-tight border-b border-gray-100 pb-4"
 
@@ -94,10 +93,9 @@ export default function SearchFilters({
   ]
 
   return (
-    // ДОБАВИЛИ w-full В ФОРМУ
     <form onSubmit={handleSubmit} className="w-full space-y-6">
       
-      <div className="flex justify-end px-2">
+      <div className="flex justify-end px-2 w-full">
         <button type="button" onClick={handleReset} className="text-sm font-medium text-gray-500 hover:text-[#0066cc] flex items-center gap-2 transition-colors">
           <RotateCcw className="w-4 h-4" /> {t('showAll')}
         </button>
@@ -108,7 +106,7 @@ export default function SearchFilters({
         <div className="grid grid-cols-2 gap-4 w-full">
           <div>
             <label className={labelClass}>{t('canLeaveFrom')}</label>
-            <div className="relative">
+            <div className="relative w-full">
               <input 
                 type="date" 
                 min={today}
@@ -125,7 +123,7 @@ export default function SearchFilters({
           </div>
           <div>
             <label className={labelClass}>{t('mustReturnBy')}</label>
-            <div className="relative">
+            <div className="relative w-full">
               <input 
                 type="date" 
                 min={form.dateStart || today}
