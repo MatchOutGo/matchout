@@ -165,7 +165,8 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
               </div>
             </div>
             
-            <div className="bg-[#f5f5f7] p-6 rounded-2xl text-center min-w-[240px] shrink-0 border border-gray-100 flex flex-col justify-center">
+            {/* ИДЕАЛЬНЫЙ БЛОК ЦЕН В ПРАВОМ ВЕРХНЕМ УГЛУ */}
+            <div className="bg-[#f5f5f7] p-6 rounded-2xl text-center min-w-[260px] shrink-0 border border-gray-100 flex flex-col justify-center">
               {isShared ? (
                 <>
                   <p className="text-sm text-gray-500 mb-1">{t('priceType')}</p>
@@ -176,7 +177,7 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
                 <div className="space-y-4">
                   <div>
                     <p className="text-xs text-gray-500 mb-1">{t('priceNoMeals')}</p>
-                    <p className="text-2xl font-bold text-[#0066cc]">{listing.fixed_price_no_meals} zł</p>
+                    <p className="text-2xl font-bold text-gray-900">{listing.fixed_price_no_meals} zł</p>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
                     <p className="text-xs text-gray-500 mb-1">{t('priceWithMeals')}</p>
@@ -213,8 +214,6 @@ async function ListingDetails({ params, searchParams }: { params: Promise<{ id: 
                 <h2 className="text-xl font-semibold mb-4">{t('details')}</h2>
                 <div className="grid grid-cols-2 gap-4">
                   
-                  {/* БЛОКИ JĘZYK И MIEJSCA ПОЛНОСТЬЮ УДАЛЕНЫ */}
-
                   {showGender && (
                     <div className="bg-gray-50 p-4 rounded-xl">
                       <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('forWhom')}</p>

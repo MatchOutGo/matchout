@@ -1,10 +1,11 @@
-import {defineRouting} from 'next-intl/routing';
-import {createNavigation} from 'next-intl/navigation';
- 
+import { defineRouting } from 'next-intl/routing';
+import { createNavigation } from 'next-intl/navigation';
+
 export const routing = defineRouting({
-  locales: ['pl'], // <-- ОСТАВИЛИ ТОЛЬКО ПОЛЬСКИЙ
+  locales: ['pl', 'en', 'uk'],
   defaultLocale: 'pl',
-  localeDetection: false  
+  localePrefix: 'always',
+  localeDetection: false,
 });
- 
-export const {Link, redirect, usePathname, useRouter} = createNavigation(routing);
+
+export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing);

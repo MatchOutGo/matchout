@@ -8,7 +8,6 @@ export async function saveSettings(formData: FormData) {
   
   const updates: { key: string, value: string }[] = []
 
-  // Чекбокс языков (если галочки нет, отправляем false)
   const showLang = formData.get('show_language_switcher') === 'true' ? 'true' : 'false'
   updates.push({ key: 'show_language_switcher', value: showLang })
 
@@ -26,6 +25,6 @@ export async function saveSettings(formData: FormData) {
     )
   }
 
-  // ЭТА СТРОЧКА РЕШАЕТ ПРОБЛЕМУ: сбрасываем кэш для ВСЕГО сайта
+  // Сбрасываем кэш для ВСЕГО сайта, чтобы изменения применились мгновенно
   revalidatePath('/', 'layout')
 }

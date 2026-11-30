@@ -16,7 +16,7 @@ type Profile = {
 }
 
 export default function HeaderClient({ 
-  user, profile, unreadCount, notifCount, isProfileIncomplete, showLanguageSwitcher = false
+  user, profile, unreadCount, notifCount, isProfileIncomplete, showLanguageSwitcher = true
 }: { 
   user: User | null, 
   profile: Profile | null, 
@@ -44,7 +44,7 @@ export default function HeaderClient({
       })
       .subscribe()
     return () => { supabase.removeChannel(channel) }
-  }, [user?.id, supabase, router])
+  }, [user, supabase, router]) // Добавлен user в зависимости
 
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextLocale = e.target.value;
@@ -91,7 +91,6 @@ export default function HeaderClient({
             )}
           </Link>
 
-          {/* СКРЫТО, ЕСЛИ ФЛАГ FALSE */}
           {showLanguageSwitcher && (
             <div className="relative">
               <select 
@@ -127,7 +126,6 @@ export default function HeaderClient({
         </>
       ) : (
         <>
-          {/* СКРЫТО, ЕСЛИ ФЛАГ FALSE */}
           {showLanguageSwitcher && (
             <div className="relative">
               <select 
