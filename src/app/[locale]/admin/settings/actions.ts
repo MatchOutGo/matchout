@@ -8,7 +8,7 @@ export async function saveSettings(formData: FormData) {
   
   const updates: { key: string, value: string }[] = []
 
-  // Если галочка стоит, отправляем 'true', если нет - 'false'
+  // Чекбокс языков (если галочки нет, отправляем false)
   const showLang = formData.get('show_language_switcher') === 'true' ? 'true' : 'false'
   updates.push({ key: 'show_language_switcher', value: showLang })
 
@@ -26,9 +26,6 @@ export async function saveSettings(formData: FormData) {
     )
   }
 
-  // Обновляем кэш страниц
-  revalidatePath('/[locale]/admin/settings')
-  revalidatePath('/[locale]/faq')
-  revalidatePath('/[locale]/contact')
-  revalidatePath('/[locale]')
+  // ЭТА СТРОЧКА РЕШАЕТ ПРОБЛЕМУ: сбрасываем кэш для ВСЕГО сайта
+  revalidatePath('/', 'layout')
 }
