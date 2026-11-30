@@ -11,12 +11,13 @@ async function SearchPageContent() {
   await connection();
   const supabase = await createClient();
   
+  // Сортировка стран по алфавиту
   const { data: countries } = await supabase
     .from('dictionaries')
     .select('*')
     .eq('category', 'country')
     .eq('is_active', true)
-    .order('label_pl', { ascending: true }); 
+    .order('label_pl', { ascending: true });
 
   const { data: cities } = await supabase
     .from('dictionaries')
@@ -27,7 +28,7 @@ async function SearchPageContent() {
     .order('label_pl');
 
   return (
-    <div className="max-w-4xl mx-auto py-12"> {/* <-- ИЗМЕНИЛИ НА max-w-4xl */}
+    <div className="w-full max-w-4xl mx-auto py-12"> {/* <-- ДОБАВИЛИ w-full */}
       <Link href="/" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 mb-8 transition-colors">
         <ArrowLeft className="w-4 h-4 mr-2" /> Wróć
       </Link>

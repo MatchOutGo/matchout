@@ -84,7 +84,8 @@ export default function SearchFilters({
 
   const inputClass = "w-full bg-[#f5f5f7] border-none rounded-xl p-3 outline-none focus:ring-2 focus:ring-[#0066cc]/50 text-[15px]"
   const labelClass = "flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2"
-  const cardClass = "bg-white p-6 md:p-8 rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-6"
+  // ДОБАВИЛИ w-full В КАРТОЧКИ
+  const cardClass = "w-full bg-white p-6 md:p-8 rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-6"
   const titleClass = "text-xl font-semibold tracking-tight border-b border-gray-100 pb-4"
 
   const transportOptions = [
@@ -93,7 +94,8 @@ export default function SearchFilters({
   ]
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    // ДОБАВИЛИ w-full В ФОРМУ
+    <form onSubmit={handleSubmit} className="w-full space-y-6">
       
       <div className="flex justify-end px-2">
         <button type="button" onClick={handleReset} className="text-sm font-medium text-gray-500 hover:text-[#0066cc] flex items-center gap-2 transition-colors">
@@ -103,7 +105,7 @@ export default function SearchFilters({
       
       <div className={cardClass}>
         <h2 className={titleClass}>{t('when')}</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 w-full">
           <div>
             <label className={labelClass}>{t('canLeaveFrom')}</label>
             <div className="relative">
@@ -144,7 +146,7 @@ export default function SearchFilters({
       <div className={cardClass}>
         <h2 className={titleClass}>Dokąd chcę pojechać</h2>
         
-        <div className="flex items-center gap-3 bg-[#f5f5f7] p-4 rounded-xl mb-4">
+        <div className="flex items-center gap-3 bg-[#f5f5f7] p-4 rounded-xl mb-4 w-full">
           <input 
             type="checkbox" 
             id="destAny"
@@ -159,7 +161,7 @@ export default function SearchFilters({
           <label htmlFor="destAny" className="font-medium text-gray-900 cursor-pointer">{t('any')}</label>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 w-full">
           <div>
             <label className={labelClass}>{t('country')}</label>
             <select 
@@ -189,7 +191,7 @@ export default function SearchFilters({
       <div className={cardClass}>
         <h2 className={titleClass}>Skąd chcę wyjechać</h2>
         
-        <div>
+        <div className="w-full">
           <label className={labelClass}>
             <MapPin className="w-3.5 h-3.5 text-[#0066cc]" /> {t('cityPoland')} (Główne miasto)
           </label>
@@ -203,7 +205,7 @@ export default function SearchFilters({
           />
         </div>
 
-        <div className="pt-4 border-t border-gray-100">
+        <div className="pt-4 border-t border-gray-100 w-full">
           <label className="flex items-center gap-3 cursor-pointer mb-3">
             <input 
               type="checkbox" 
@@ -223,7 +225,7 @@ export default function SearchFilters({
           </label>
 
           {form.pickupCity !== '' && (
-            <div className="animate-in fade-in slide-in-from-top-2">
+            <div className="animate-in fade-in slide-in-from-top-2 w-full">
               <label className={labelClass}>Wpisz miejscowość, przez którą przejeżdżasz</label>
               <CityAutocomplete 
                 value={form.pickupCity.trim()}
@@ -238,7 +240,7 @@ export default function SearchFilters({
 
       <div className={cardClass}>
         <h2 className={titleClass}>{t('transportPrefs')}</h2>
-        <div className="space-y-4">
+        <div className="space-y-4 w-full">
           <div>
             <div className="flex flex-wrap gap-4">
               {transportOptions.map((opt) => (
@@ -257,7 +259,7 @@ export default function SearchFilters({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-gray-100">
+          <div className="pt-4 border-t border-gray-100 w-full">
             <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('costPrefs')}</h3>
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pb-1">
