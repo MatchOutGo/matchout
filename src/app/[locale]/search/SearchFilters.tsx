@@ -168,7 +168,11 @@ export default function SearchFilters({
               className={inputClass}
             >
               <option value="">{t('all')}</option>
-              {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
+              {/* Добавляем [...countries] и .sort() */}
+{[...countries]
+  .sort((a, b) => a.label_pl.localeCompare(b.label_pl))
+  .map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)
+}
             </select>
           </div>
           <div>

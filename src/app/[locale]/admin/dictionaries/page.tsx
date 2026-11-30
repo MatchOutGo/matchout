@@ -145,7 +145,11 @@ async function DictionariesContent() {
               <label className="block text-xs font-semibold text-gray-500 mb-1">Kraj</label>
               <select name="parent_value" required className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#0066cc]">
                 <option value="">Wybierz...</option>
-                {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
+              {/* Добавляем [...countries] и .sort() */}
+{[...countries]
+  .sort((a, b) => a.label_pl.localeCompare(b.label_pl))
+  .map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)
+}
               </select>
             </div>
             <div className="flex items-center gap-4">

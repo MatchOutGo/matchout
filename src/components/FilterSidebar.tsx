@@ -140,8 +140,11 @@ export default function FilterSidebar({
                 <label className={labelClass}>{t('country')}</label>
                 <select value={selectedDestCountry} onChange={(e) => handleDestCountryChange(e.target.value)} className={inputClass}>
                   <option value="">{t('all')}</option>
-                  {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
-                </select>
+{/* Добавляем [...countries] и .sort() */}
+{[...countries]
+  .sort((a, b) => a.label_pl.localeCompare(b.label_pl))
+  .map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)
+}                </select>
               </div>
               <div>
                 <label className={labelClass}>
