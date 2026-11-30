@@ -129,7 +129,7 @@ export default async function LocaleLayout({
         <Header />
       </Suspense>
       
-      <main className="max-w-7xl px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-16rem)]">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-16rem)]">
         {children}
       </main>
 
