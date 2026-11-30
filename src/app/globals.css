@@ -21,6 +21,9 @@
     --foreground: #ededed;
   }
 }
+html {
+  scrollbar-gutter: stable;
+}
 :root {
   color-scheme: light !important;
 }

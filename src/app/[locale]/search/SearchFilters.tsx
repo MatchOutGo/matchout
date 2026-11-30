@@ -5,6 +5,7 @@ import { useRouter } from '@/i18n/routing'
 import { Search, RotateCcw, MountainSnow, MapPin, Car } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import CityAutocomplete from '@/components/CityAutocomplete'
+import CitySelect from '@/components/CitySelect' // <-- ИМПОРТИРУЕМ ТОТ САМЫЙ КОМПОНЕНТ
 
 type DictItem = { value: string; label_pl: string; parent_value?: string; is_resort?: boolean }
 
@@ -31,7 +32,7 @@ export default function SearchFilters({
     pickupCity: '',
     dateStart: '', 
     dateEnd: '', 
-    transport: '', // <-- По умолчанию пусто
+    transport: '', 
     priceTypes: [] as string[]
   })
 
@@ -61,7 +62,6 @@ export default function SearchFilters({
     if (form.dateStart) params.append('dateStart', form.dateStart)
     if (form.dateEnd) params.append('dateEnd', form.dateEnd)
     
-    // Если транспорт выбран, добавляем
     if (form.transport) params.append('transport', form.transport)
     if (form.priceTypes.length > 0) params.append('priceType', form.priceTypes.join(','))
     
@@ -87,7 +87,6 @@ export default function SearchFilters({
   const cardClass = "bg-white p-6 md:p-8 rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-6"
   const titleClass = "text-xl font-semibold tracking-tight border-b border-gray-100 pb-4"
 
-  // УБРАЛИ 'bez_znaczenia'
   const transportOptions = [
     { value: 'osobowy', label: t('car') },
     { value: 'bus', label: t('bus') },
@@ -163,7 +162,6 @@ export default function SearchFilters({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>{t('country')}</label>
-            {/* УБРАЛИ disabled, чтобы можно было кликнуть и выбрать */}
             <select 
               value={form.destCountry} 
               onChange={(e) => setForm({...form, destCountry: e.target.value, destCity: ''})} 
@@ -177,19 +175,14 @@ export default function SearchFilters({
             <label className={labelClass}>
               <MountainSnow className="w-3.5 h-3.5 text-[#0066cc]" /> {t('city')} (Ośrodek)
             </label>
-            <select 
-              value={form.destCity} 
-              onChange={(e) => setForm({...form, destCity: e.target.value})} 
-              disabled={!form.destCountry} // Блокируем только если страна не выбрана
-              className={`${inputClass} ${!form.destCountry ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
-            >
-              <option value="">{t('all')}</option>
-              {availableDestCities.map(c => (
-                <option key={c.value} value={c.value}>
-                  {c.label_pl} 🚡
-                </option>
-              ))}
-            </select>
+            {/* ИСПОЛЬЗУЕМ КАСТОМНЫЙ СЕЛЕКТ КАК НА СТРАНИЦЕ СОЗДАНИЯ */}
+            <CitySelect 
+              value={form.destCity}
+              onChange={(val) => setForm({...form, destCity: val})}
+              options={availableDestCities}
+              placeholder={t('all')}
+              disabled={!form.destCountry}
+            />
           </div>
         </div>
       </div>
