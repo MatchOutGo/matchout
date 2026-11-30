@@ -1,0 +1,124 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client'
+
+import { useState } from 'react';
+import { saveSettings } from './actions'; 
+import FAQManager from '@/components/FAQManager';
+
+export default function SettingsForm({ initialSettings }: { initialSettings: Record<string, string> }) {
+  const [activeTab, setActiveTab] = useState<'pl' | 'en' | 'uk'>('pl');
+
+  const getVal = (key: string) => initialSettings[key] || '';
+  
+  const getFaqs = (lang: string) => {
+    try { return JSON.parse(getVal(`faq_items_${lang}`)) || []; } catch { return []; }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-8 pb-20">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Ustawienia serwisu</h1>
+          <p className="text-gray-500 mt-1">Zarządzaj treściami, banerem i FAQ.</p>
+        </div>
+        
+        {/* ТАБЫ ЯЗЫКОВ */}
+        <div className="flex bg-gray-100 p-1 rounded-xl">
+          {(['pl', 'en', 'uk'] as const).map((lang) => (
+            <button 
+              key={lang}
+              type="button"
+              onClick={() => setActiveTab(lang)}
+              className={`px-6 py-2 rounded-lg text-sm font-bold uppercase transition-all ${activeTab === lang ? 'bg-white text-[#0066cc] shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+            >
+              {lang}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <form action={saveSettings} className="space-y-8">
+        
+        {/* БЛОК ГЛАВНОЙ СТРАНИЦЫ */}
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">Strona główna ({activeTab.toUpperCase()})</h2>
+            <p className="text-sm text-gray-500">Tekst powitalny i baner.</p>
+          </div>
+          
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Główny nagłówek</label>
+            <textarea 
+              name={`landing_text_${activeTab}`}
+              defaultValue={getVal(`landing_text_${activeTab}`)} 
+              rows={3}
+              className="w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">URL Banera (wideo lub zdjęcie)</label>
+            <input 
+              name="landing_banner_url"
+              defaultValue={getVal('landing_banner_url')} 
+              placeholder="/images/activities/banner.mp4"
+              className="w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Dodatkowe linie tekstu (JSON)</label>
+            <textarea 
+              name={`landing_extra_lines_${activeTab}`}
+              defaultValue={getVal(`landing_extra_lines_${activeTab}`)} 
+              rows={4}
+              className="w-full font-mono text-sm bg-[#f5f5f7] border-none rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
+
+          {/* ГАЛОЧКА ДЛЯ ВКЛЮЧЕНИЯ ЯЗЫКОВ */}
+          <div className="pt-4 border-t border-gray-100">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input 
+                type="checkbox" 
+                name="show_language_switcher" 
+                value="true"
+                defaultChecked={getVal('show_language_switcher') === 'true'}
+                className="w-5 h-5 rounded text-[#0066cc] focus:ring-[#0066cc]" 
+              />
+              <span className="font-medium text-gray-900">Pokaż przełącznik języka w nagłówku</span>
+            </label>
+          </div>
+        </div>
+
+        {/* БЛОК FAQ */}
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">FAQ ({activeTab.toUpperCase()})</h2>
+            <p className="text-sm text-gray-500">Dodawaj, edytuj i usuwaj pytania.</p>
+          </div>
+          <FAQManager key={activeTab} lang={activeTab} initialFaqs={getFaqs(activeTab)} />
+        </div>
+
+        {/* БЛОК КОНТАКТОВ */}
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">Dane kontaktowe</h2>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Adres e-mail</label>
+            <input name="contact_email" defaultValue={getVal('contact_email')} className="w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#0066cc]/50" />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Godziny pracy ({activeTab.toUpperCase()})</label>
+            <input name={`contact_hours_${activeTab}`} defaultValue={getVal(`contact_hours_${activeTab}`)} className="w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-[#0066cc]/50" />
+          </div>
+        </div>
+
+        <button type="submit" className="w-full py-4 bg-[#0066cc] text-white text-[17px] rounded-full font-medium hover:bg-[#004c99] transition-colors shadow-lg">
+          Zapisz ustawienia
+        </button>
+      </form>
+    </div>
+  );
+}
