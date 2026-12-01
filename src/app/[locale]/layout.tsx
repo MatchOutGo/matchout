@@ -50,7 +50,7 @@ async function Header() {
   let unreadCount = 0;
   let notifCount = 0;
   let activeBan = null;
-  let showLanguageSwitcher = true; // ПО УМОЛЧАНИЮ ВКЛЮЧЕНО
+  let showLanguageSwitcher = true;
 
   if (user) {
     const { data } = await supabase.from('profiles').select('first_name, avatar_url, phone, role, is_banned').eq('id', user.id).single();
@@ -70,10 +70,7 @@ async function Header() {
 
   const { data: settings } = await supabase.from('site_settings').select('*');
   const langFlag = settings?.find(s => s.key === 'show_language_switcher')?.value;
-  // Если в базе 'false', скрываем. Иначе показываем.
-  if (langFlag === 'false') {
-    showLanguageSwitcher = false;
-  }
+  if (langFlag === 'false') showLanguageSwitcher = false;
 
   const isProfileIncomplete = !!(user && (!profile?.first_name || profile?.phone === 'BRAK' || !profile?.phone));
 
@@ -129,7 +126,8 @@ export default async function LocaleLayout({
         <Header />
       </Suspense>
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-16rem)]">
+      {/* ДОБАВЛЕН w-full К <main> */}
+      <main className="w-full flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-16rem)]">
         {children}
       </main>
 
