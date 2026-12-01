@@ -1,30 +1,37 @@
 import { Suspense } from 'react';
 import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
+import { unstable_noStore as noStore } from 'next/cache';
 import { Link } from '@/i18n/routing';
 import { ArrowLeft } from 'lucide-react';
 import SearchFilters from './SearchFilters';
 
 async function SearchPageContent() {
+  noStore();
   await connection();
   const supabase = await createClient();
   
-  const { data: activities } = await supabase.from('dictionaries').select('*').eq('category', 'activity').eq('is_active', true).order('sort_order');
-  const { data: countries } = await supabase.from('dictionaries').select('*').eq('category', 'country').eq('is_active', true).order('sort_order');
-  const { data: cities } = await supabase.from('dictionaries').select('*').eq('category', 'city').eq('is_active', true).order('sort_order');
+  const { data: countries } = await supabase
+    .from('dictionaries')
+    .select('*')
+    .eq('category', 'country')
+    .eq('is_active', true)
+    .order('label_pl', { ascending: true }); 
+
+  const { data: cities } = await supabase
+    .from('dictionaries')
+    .select('*')
+    .eq('category', 'city')
+    .eq('is_active', true)
+    .range(0, 2000) 
+    .order('label_pl');
 
   return (
-    // ИЗМЕНЕНО: max-w-3xl -> max-w-4xl (как на странице создания оферты)
-    <div className="max-w-4xl mx-auto py-12 px-4">
+    <div className="w-full max-w-6xl mx-auto py-12 px-4">
       <Link href="/" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 mb-8 transition-colors">
         <ArrowLeft className="w-4 h-4 mr-2" /> Wróć
       </Link>
       
-      <div className="text-center mb-10">
-        <h1 className="text-4xl font-black text-[#0066cc] mb-4">Znajdź swój wyjazd</h1>
-        <p className="text-gray-500">Wybierz kryteria, a my pokażemy Ci najlepsze opcje.</p>
-      </div>
-
       <SearchFilters 
         countries={countries || []} 
         cities={cities || []} 

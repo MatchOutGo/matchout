@@ -103,8 +103,8 @@ export default function SearchFilters({
       
       <div className={cardClass}>
         <h2 className={titleClass}>{t('when')}</h2>
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div className="min-w-0">
             <label className={labelClass}>{t('canLeaveFrom')}</label>
             <div className="relative w-full">
               <input 
@@ -121,7 +121,7 @@ export default function SearchFilters({
               )}
             </div>
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>{t('mustReturnBy')}</label>
             <div className="relative w-full">
               <input 
@@ -159,8 +159,8 @@ export default function SearchFilters({
           <label htmlFor="destAny" className="font-medium text-gray-900 cursor-pointer">{t('any')}</label>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 w-full">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div className="min-w-0">
             <label className={labelClass}>{t('country')}</label>
             <select 
               value={form.destCountry} 
@@ -171,7 +171,7 @@ export default function SearchFilters({
               {countries.map(c => <option key={c.value} value={c.value}>{c.label_pl}</option>)}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>
               <MountainSnow className="w-3.5 h-3.5 text-[#0066cc]" /> {t('city')} (Ośrodek)
             </label>

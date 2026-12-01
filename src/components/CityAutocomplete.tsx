@@ -72,7 +72,7 @@ export default function CityAutocomplete({
   const inputClass = "w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] text-gray-900 placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#0066cc]/50 transition-all outline-none"
 
   return (
-    <div className="relative w-full" ref={wrapperRef}> {/* <-- ДОБАВИЛИ w-full */}
+    <div className="relative w-full min-w-0" ref={wrapperRef}>
       <input
         type="text"
         value={searchTerm}
@@ -95,8 +95,8 @@ export default function CityAutocomplete({
               className="px-4 py-2.5 text-[15px] text-gray-700 hover:bg-gray-50 cursor-pointer flex items-center gap-2" 
               onClick={() => handleSelect(city.label_pl)}
             >
-              <MapPin className="w-4 h-4 text-gray-400" />
-              {city.label_pl}
+              <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
+              <span className="truncate">{city.label_pl}</span>
             </li>
           ))}
         </ul>

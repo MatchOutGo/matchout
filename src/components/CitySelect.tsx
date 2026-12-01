@@ -35,17 +35,17 @@ export default function CitySelect({
   const selectedOption = options.find(o => o.value === value)
 
   return (
-    <div ref={wrapperRef} className="relative w-full"> {/* <-- ДОБАВИЛИ w-full */}
+    <div ref={wrapperRef} className="relative w-full min-w-0">
       <button
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full bg-[#f5f5f7] border-none rounded-xl px-4 py-3 text-[15px] text-left flex justify-between items-center outline-none transition-all ${disabled ? 'opacity-50 cursor-not-allowed' : 'focus:ring-2 focus:ring-[#0066cc]/50 cursor-pointer hover:bg-gray-100'}`}
       >
-        <span className={selectedOption ? 'text-gray-900' : 'text-gray-400'}>
+        <span className={`truncate ${selectedOption ? 'text-gray-900' : 'text-gray-400'}`}>
           {selectedOption ? selectedOption.label_pl : placeholder}
         </span>
-        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform shrink-0 ml-2 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
