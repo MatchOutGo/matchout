@@ -19,13 +19,16 @@ export async function saveSettings(formData: FormData) {
   })
 
   for (const update of updates) {
-    await supabase.from('site_settings').upsert(
+    const { error } = await supabase.from('site_settings').upsert(
       { key: update.key, value: update.value }, 
       { onConflict: 'key' }
     )
+    if (error) {
+      console.error("Ошибка сохранения:", error)
+      return { error: error.message } // <-- Возвращаем ошибку
+    }
   }
 
   revalidatePath('/', 'layout')
-  revalidatePath('/[locale]/terms')
-  revalidatePath('/[locale]/privacy')
+  return { success: true }
 }

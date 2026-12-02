@@ -1,17 +1,46 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { saveSettings } from './actions'; 
 import FAQManager from '@/components/FAQManager';
+import { Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button 
+      type="submit" 
+      disabled={pending} 
+      className="w-full py-4 bg-[#0066cc] text-white text-[17px] rounded-full font-medium hover:bg-[#004c99] transition-colors shadow-lg disabled:opacity-70 flex justify-center items-center gap-2"
+    >
+      {pending && <Loader2 className="w-5 h-5 animate-spin" />}
+      {pending ? 'Zapisywanie...' : 'Zapisz ustawienia'}
+    </button>
+  );
+}
 
 export default function SettingsForm({ initialSettings }: { initialSettings: Record<string, string> }) {
   const [activeTab, setActiveTab] = useState<'pl' | 'en' | 'uk'>('pl');
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const getVal = (key: string) => initialSettings[key] || '';
   
   const getFaqs = (lang: string) => {
     try { return JSON.parse(getVal(`faq_items_${lang}`)) || []; } catch { return []; }
+  };
+
+  const handleAction = async (formData: FormData) => {
+    setStatus('idle');
+    const result = await saveSettings(formData);
+    if (result?.error) {
+      setStatus('error');
+      setErrorMessage(result.error);
+    } else {
+      setStatus('success');
+    }
   };
 
   return (
@@ -36,7 +65,21 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
         </div>
       </div>
 
-      <form action={saveSettings} className="space-y-8">
+      {status === 'error' && (
+        <div className="p-4 bg-red-50 text-red-700 rounded-2xl border border-red-100 flex items-center gap-2">
+          <AlertCircle className="w-5 h-5 shrink-0" />
+          <p className="text-sm font-medium">Błąd zapisu: {errorMessage}</p>
+        </div>
+      )}
+
+      {status === 'success' && (
+        <div className="p-4 bg-green-50 text-green-700 rounded-2xl border border-green-100 flex items-center gap-2">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
+          <p className="text-sm font-medium">Ustawienia zostały zapisane pomyślnie!</p>
+        </div>
+      )}
+
+      <form action={handleAction} className="space-y-8">
         
         {/* БЛОК ГЛАВНОЙ СТРАНИЦЫ */}
         <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
@@ -141,9 +184,7 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
           </div>
         </div>
 
-        <button type="submit" className="w-full py-4 bg-[#0066cc] text-white text-[17px] rounded-full font-medium hover:bg-[#004c99] transition-colors shadow-lg">
-          Zapisz ustawienia
-        </button>
+        <SubmitButton />
       </form>
     </div>
   );
