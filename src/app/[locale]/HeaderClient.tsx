@@ -31,12 +31,11 @@ export default function HeaderClient({
   const t = useTranslations('Nav')
   const [isPending, startTransition] = useTransition()
   
-  // БЕЗОПАСНОЕ СОЗДАНИЕ КЛИЕНТА
   const supabase = useMemo(() => {
     try {
       return createClient()
     } catch (error) {
-      console.error("Ошибка инициализации Supabase на клиенте:", error)
+      console.error("Ошибка инициализации Supabase:", error)
       return null
     }
   }, [])
@@ -62,9 +61,7 @@ export default function HeaderClient({
   }
 
   const handleLogout = async () => {
-    if (supabase) {
-      await supabase.auth.signOut()
-    }
+    if (supabase) await supabase.auth.signOut()
     router.refresh()
     router.push('/')
   }
