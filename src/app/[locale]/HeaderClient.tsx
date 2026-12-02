@@ -31,17 +31,10 @@ export default function HeaderClient({
   const t = useTranslations('Nav')
   const [isPending, startTransition] = useTransition()
   
-  const supabase = useMemo(() => {
-    try {
-      return createClient()
-    } catch (error) {
-      console.error("Ошибка инициализации Supabase:", error)
-      return null
-    }
-  }, [])
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
-    if (!user || !supabase) return;
+    if (!user) return;
     const channel = supabase.channel('global_messages')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
         if (payload.new.sender_id !== user.id) router.refresh()
@@ -51,7 +44,7 @@ export default function HeaderClient({
       })
       .subscribe()
     return () => { supabase.removeChannel(channel) }
-  }, [user, supabase, router])
+  }, [user, supabase, router]) // Добавлен user в зависимости
 
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const nextLocale = e.target.value;
@@ -61,7 +54,7 @@ export default function HeaderClient({
   }
 
   const handleLogout = async () => {
-    if (supabase) await supabase.auth.signOut()
+    await supabase.auth.signOut()
     router.refresh()
     router.push('/')
   }
