@@ -25,6 +25,7 @@ export async function saveSettings(formData: FormData) {
     )
   }
 
-  // Сбрасываем кэш для ВСЕГО сайта, чтобы изменения применились мгновенно
   revalidatePath('/', 'layout')
+  revalidatePath('/[locale]/terms')
+  revalidatePath('/[locale]/privacy')
 }

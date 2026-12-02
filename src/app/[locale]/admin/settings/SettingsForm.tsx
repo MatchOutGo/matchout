@@ -19,10 +19,9 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Ustawienia serwisu</h1>
-          <p className="text-gray-500 mt-1">Zarządzaj treściami, banerem i FAQ.</p>
+          <p className="text-gray-500 mt-1">Zarządzaj treściami, banerem, FAQ i dokumentami prawnymi.</p>
         </div>
         
-        {/* ТАБЫ ЯЗЫКОВ */}
         <div className="flex bg-gray-100 p-1 rounded-xl">
           {(['pl', 'en', 'uk'] as const).map((lang) => (
             <button 
@@ -76,7 +75,6 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
             />
           </div>
 
-          {/* ГАЛОЧКА ДЛЯ ВКЛЮЧЕНИЯ ЯЗЫКОВ */}
           <div className="pt-4 border-t border-gray-100">
             <label className="flex items-center gap-3 cursor-pointer">
               <input 
@@ -98,6 +96,34 @@ export default function SettingsForm({ initialSettings }: { initialSettings: Rec
             <p className="text-sm text-gray-500">Dodawaj, edytuj i usuwaj pytania.</p>
           </div>
           <FAQManager key={activeTab} lang={activeTab} initialFaqs={getFaqs(activeTab)} />
+        </div>
+
+        {/* БЛОК ДОКУМЕНТОВ (TERMS & PRIVACY) */}
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-1">Dokumenty prawne ({activeTab.toUpperCase()})</h2>
+            <p className="text-sm text-gray-500">Wklej tekst w formacie HTML (np. &lt;h2&gt;Nagłówek&lt;/h2&gt;&lt;p&gt;Treść...&lt;/p&gt;).</p>
+          </div>
+          
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Regulamin serwisu</label>
+            <textarea 
+              name={`terms_content_${activeTab}`}
+              defaultValue={getVal(`terms_content_${activeTab}`)} 
+              rows={12}
+              className="w-full font-mono text-sm bg-[#f5f5f7] border-none rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1">Polityka Prywatności</label>
+            <textarea 
+              name={`privacy_content_${activeTab}`}
+              defaultValue={getVal(`privacy_content_${activeTab}`)} 
+              rows={12}
+              className="w-full font-mono text-sm bg-[#f5f5f7] border-none rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#0066cc]/50" 
+            />
+          </div>
         </div>
 
         {/* БЛОК КОНТАКТОВ */}
